@@ -563,3 +563,29 @@ for(const title of [
  const keys=releaseEventKeys([exactRobot,other]);assert.notEqual(keys.get(exactRobot.id),keys.get(other.id),title);
 }
 console.log('LIVE EDITION: '+JSON.stringify(expectedReleaseCounts)+' reports each appear once; clean representatives, tax classification, filter context, every source URL and distinct risks preserved');
+
+// Replay the complete weekend edition in both time orders. Every source stays
+// available, while shortened reports resolve to the exact announcement.
+const weekend=JSON.parse(fs.readFileSync('tests/fixtures/syndication-2026-11-30.json','utf8')).articles;
+for(const ordered of [weekend,[...weekend].reverse(),[...weekend].sort((a,b)=>compareImportance(a,b))]){
+ const groups=groupStories(ordered);
+ const one=(re,exclude=/$^/)=>{
+  const originals=weekend.filter(a=>re.test(a.title)&&!exclude.test(a.title));
+  const matches=groups.filter(g=>[g.a,...g.others].some(a=>originals.some(o=>o.id===a.id)));
+  assert.equal(matches.length,1,String(re));
+  for(const a of originals)assert(matches[0].a.id===a.id||matches[0].others.some(o=>o.id===a.id));
+ };
+ one(/NH투자증권.*ETF/);
+ one(/(?:광고|홍보).*제재|제재.*스페이스X/,/삐딱경제|중징계/);
+ one(/(?:SOL|신한).*머니마켓.*(?:순자산|1000억)/);
+ one(/한한령.*ETF|KB.*한한령/,/증권가/);
+ const retained=new Set(groups.flatMap(g=>[g.a,...g.others]).map(a=>a.url));
+ assert.deepEqual(retained,new Set(weekend.map(a=>a.url)));
+}
+const bulletin=(titles)=>groupStories(titles.map((t,i)=>make(9900+i,t,'제도·시장').a));
+assert.equal(bulletin(['금감원, 한투운용 스페이스X ETF 광고 제재 절차 착수','금감원, 한투운용 스페이스X ETF 광고 제재 확정']).length,2);
+assert.equal(bulletin(['NH투자증권 THE100리포트 138호 발간…ETF 자산배분 전략','NH투자증권 THE100리포트 139호 발간…ETF 자산배분 전략']).length,2);
+assert.equal(bulletin(['신한운용 SOL 머니마켓액티브 ETF 순자산 1000억 돌파','신한운용 SOL 머니마켓액티브 ETF 순자산 2000억 돌파','신한운용 SOL 머니마켓액티브 ETF 순자산 10배로']).length,3);
+assert.equal(bulletin(['한국거래소 AI ETF 3종 11월 1일 상장','한국거래소 AI ETF 3종 11월 2일 상장']).length,2);
+assert.equal(bulletin(['미래에셋 연금자산 70조 돌파…TIGER ETF','미래에셋 연금자산 73조 돌파…TIGER ETF']).length,2);
+console.log('PASS: November 30 full-edition bulletin grouping in three orders, all sources retained; decisions, report issues, launch dates, AUM conflicts separated');

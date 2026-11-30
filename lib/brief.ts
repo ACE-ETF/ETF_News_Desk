@@ -1,5 +1,5 @@
 import {launchEventKeys} from './launch-events';
-import {announcementEventKeys,releaseEventKeys,isRoundupTitle} from './announcement-events';
+import {announcementEventKeys,releaseEventKeys,bulletinEventKeys,isRoundupTitle} from './announcement-events';
 import {fundFlowAnnouncementKeys} from './fund-flow-announcements';
 import {isBondAumStory,bondMilestoneKeys} from './bond-milestones';
 import {canJoinUnspecifiedFlow} from './overseas-events';
@@ -133,7 +133,7 @@ export function groupStories(articles:Article[],enabled=true):Story[]{
  const batteryAnchors = new Set(articles.filter(a => /전고체배터리ESS\s*TOP2플러스/i.test(a.title)).map(batteryMilestone).filter(Boolean));
  const launchKeys=launchEventKeys(articles);
  const flowAnnouncementKeys=fundFlowAnnouncementKeys(articles);
- const announcementKeys=new Map([...announcementEventKeys(articles),...releaseEventKeys(articles,flowAnnouncementKeys)]);
+ const announcementKeys=new Map([...announcementEventKeys(articles),...releaseEventKeys(articles,flowAnnouncementKeys),...bulletinEventKeys(articles)]);
  const performanceKeys=performanceEventKeys(articles);
  const distributionKeys=distributionEventKeys(articles);
  const bondKeys=bondMilestoneKeys(articles);

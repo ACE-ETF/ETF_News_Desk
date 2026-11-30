@@ -254,3 +254,60 @@ export function releaseEventKeys(articles:Article[],claimed:Map<string,string>=n
  }
  return keys;
 }
+
+// Identify the announcement itself even when syndicated headlines omit its
+// product brand, report issue or issuing institution. Separate subsequent
+// decisions and conflicting dates/measurements before assigning a shared key.
+export function bulletinEventKeys(articles:Article[]):Map<string,string>{
+ const keys=new Map<string,string>();
+ const rows=articles.map(a=>({a,t:compact(a.title)}));
+ const assign=(r:typeof rows[number],family:string,detail:string,peers:typeof rows)=>{
+  const dates=peers.filter(p=>Math.abs(Date.parse(p.a.published)-Date.parse(r.a.published))<=72*3600000).map(p=>p.a.date).sort();
+  if(dates.length)keys.set(r.a.id,['bulletin',family,dates[0],detail].join(':'));
+ };
+ const sanctions=rows.filter(r=>/스페이스X|SPACEX/.test(r.t)&&/ETF/.test(r.t)&&/광고|홍보|ADVERTIS/.test(r.t)
+  &&/금감원|REGULATOR/.test(r.t)&&/한투운용|한국투자신탁운용|KOREAINVESTMENTMANAGEMENT/.test(r.t)
+  &&/제재.*(?:착수|절차)|SANCTIONPROCEEDINGS/.test(r.t)
+  &&!/확정|의결|결정|취소|철회|과징금|중징계|철퇴|인터뷰|삐딱경제/.test(r.t));
+ for(const r of sanctions)assign(r,'supervision','kim-spacex-advertising-proceedings',sanctions);
+ const reports=rows.filter(r=>/NH투자증권/.test(r.t)&&/ETF/.test(r.t)&&/자산배분|자산비중|자산나누|연금|장기적인자산/.test(r.t)
+  &&/리포트|보고서|발간|전략|배분하라|배분.*소개|종목.*배분/.test(r.t)&&!/인터뷰|세미나|취소|정정/.test(r.t));
+ for(const r of reports){
+  const own=r.t.match(/(?:THE100리포트|리포트)(\d+)호/)?.[1];
+  const peers=reports.filter(p=>Math.abs(Date.parse(p.a.published)-Date.parse(r.a.published))<=72*3600000);
+  const issues=[...new Set(peers.map(p=>p.t.match(/(?:THE100리포트|리포트)(\d+)호/)?.[1]).filter(Boolean))];
+  if(own||issues.length===1)assign(r,'nh-report',own||issues[0]!,peers.filter(p=>!p.t.match(/리포트(\d+)호/)||p.t.includes((own||issues[0])+'호')));
+ }
+ const launches=rows.filter(r=>/ETF3종(?:목)?/.test(r.t)&&/상장|출격/.test(r.t)&&/AI|반도체/.test(r.t)
+  &&!/취소|연기|청산|상장폐지|비교|전망|이모저모/.test(r.t));
+ const launchDate=(r:typeof rows[number])=>{
+  const m=r.t.match(/(?:(\d{1,2})월|(내달|다음달))(\d{1,2})일/);if(!m)return '';
+  const date=new Date(r.a.date+'T00:00:00Z');if(m[2])date.setUTCMonth(date.getUTCMonth()+1);
+  return date.getUTCFullYear()+'-'+String(m[1]||date.getUTCMonth()+1).padStart(2,'0')+'-'+m[3].padStart(2,'0');
+ };
+ for(const r of launches){
+  const peers=launches.filter(p=>Math.abs(Date.parse(p.a.published)-Date.parse(r.a.published))<=72*3600000);
+  const dates=[...new Set(peers.filter(p=>/한국거래소/.test(p.t)).map(launchDate).filter(Boolean))];
+  const target=launchDate(r)|| (dates.length===1?dates[0]:'');
+  if(target&&dates.includes(target))keys.set(r.a.id,'bulletin:exchange-launch:3:'+target);
+ }
+ const ideas=rows.filter(r=>/KB(?:자산)?운용|RISE/.test(r.t)&&/한한령/.test(r.t)&&/ETF/.test(r.t)
+  &&/제시|주목/.test(r.t)&&!/비교|철회|변경|상장|출시/.test(r.t));
+ for(const r of ideas){
+  if(!/엔터|여행|항공.*유통/.test(r.t))continue;
+  const peers=ideas.filter(p=>/K엔터&여행레저/.test(p.t)&&Math.abs(Date.parse(p.a.published)-Date.parse(r.a.published))<=24*3600000);
+  if(peers.length)assign(r,'investment-idea','RISE-K엔터&여행레저',ideas);
+ }
+ const money=rows.filter(r=>/SOL|신한(?:자산)?운용/.test(r.t)&&/머니마켓/.test(r.t)&&/ETF/.test(r.t)
+  &&(/순자산/.test(r.t)||/ETF\d[\d,]*억돌파/.test(r.t))&&/돌파|10배/.test(r.t)&&!/유출|비교|전망|목표|달러|미국|레버리지|인버스|채권혼합/.test(r.t));
+ for(const r of money){
+  const own=r.t.match(/(?:순자산|ETF)(\d[\d,]*)억/)?.[1]?.replace(/,/g,'');
+  const peers=money.filter(p=>Math.abs(Date.parse(p.a.published)-Date.parse(r.a.published))<=24*3600000);
+  const amounts=[...new Set(peers.map(p=>p.t.match(/(?:순자산|ETF)(\d[\d,]*)억/)?.[1]?.replace(/,/g,'')).filter(Boolean))];
+  // A missing amount cannot connect two different asset milestones.
+  assign(r,'aum','SOL머니마켓액티브:'+ (own||(amounts.length===1?amounts[0]:'unknown:'+r.a.id)),peers);
+ }
+ const pensions=rows.filter(r=>/미래에셋|미래운용|TIGER/.test(r.t)&&/연금자산\d+조/.test(r.t)&&/돌파/.test(r.t)&&!/전망|목표|인터뷰/.test(r.t));
+ for(const r of pensions)assign(r,'pension-aum',r.t.match(/연금자산(\d+)조/)![1],pensions.filter(p=>p.t.match(/연금자산(\d+)조/)?.[1]===r.t.match(/연금자산(\d+)조/)?.[1]));
+ return keys;
+}
