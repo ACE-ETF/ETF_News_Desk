@@ -589,3 +589,43 @@ assert.equal(bulletin(['신한운용 SOL 머니마켓액티브 ETF 순자산 100
 assert.equal(bulletin(['한국거래소 AI ETF 3종 11월 1일 상장','한국거래소 AI ETF 3종 11월 2일 상장']).length,2);
 assert.equal(bulletin(['미래에셋 연금자산 70조 돌파…TIGER ETF','미래에셋 연금자산 73조 돌파…TIGER ETF']).length,2);
 console.log('PASS: November 30 full-edition bulletin grouping in three orders, all sources retained; decisions, report issues, launch dates, AUM conflicts separated');
+
+// Replay the full edition that previously filled every briefing slot with the
+// same regulator notice. Verify source retention and the actual brief pipeline.
+const cautionEdition=JSON.parse(fs.readFileSync('tests/fixtures/syndication-2026-12-02.json','utf8')).articles;
+const cautionArticles=cautionEdition.filter(a=>/커버드콜/.test(a.title)&&!/신한|SOL/.test(a.title));
+assert.equal(cautionArticles.length,31);
+for(const input of [cautionEdition,[...cautionEdition].reverse(),[...cautionEdition].sort(compareImportance)]){
+ const groups=compressFlowTopics(groupStories(input));
+ const notices=groups.filter(s=>[s.a,...s.others].some(a=>cautionArticles.some(c=>c.id===a.id)));
+ assert.equal(notices.length,1,'31 syndicated risk notices must use one card');
+ assert.equal(notices[0].others.length,30);
+ assert.equal(notices[0].a.summaryKind,'summary','use the verified summary as representative');
+ assert.deepEqual(new Set(groups.flatMap(s=>[s.a,...s.others]).map(a=>a.url)),new Set(input.map(a=>a.url)));
+ const brief=briefStories(groups);
+ assert.equal(brief.filter(s=>[s.a,...s.others].some(a=>cautionArticles.some(c=>c.id===a.id))).length,1);
+ assert(brief.some(s=>!cautionArticles.some(c=>c.id===s.a.id)),'other issues must remain in the briefing');
+}
+const cautionAnchor=cautionArticles.find(a=>a.summaryKind==='summary');
+const {bulletinEventKeys}=await import(announcementURL);
+const negativeCautions=[
+ '금융위, 커버드콜 ETF 높은 분배율 투자 주의 당부',
+ '금감원, 레버리지 ETF 원금손실 주의보',
+ '금감원, 커버드콜 ETF 불완전판매 제재 확정',
+ '금감원, 커버드콜 ETF 분배금 규정 개정…원금손실 주의',
+ '금감원, 커버드콜 ETF 투자유의사항 정정 안내',
+ '[칼럼] 커버드콜 ETF 높은 분배율과 원금손실 위험',
+ 'KODEX 200타겟위클리커버드콜 ETF 분배금 지급 중단 위험',
+ '금감원, 커버드콜 ETF 11월30일 발표 투자유의사항 안내',
+];
+for(const [i,title] of negativeCautions.entries()){
+ const other={...cautionAnchor,id:'caution-negative-'+i,url:'https://example.com/caution-negative-'+i,title,summary:undefined,summaryKind:undefined};
+ assert.equal(groupStories([cautionAnchor,other]).length,2,title);
+}
+const laterCaution={...cautionAnchor,id:'caution-later',url:'https://example.com/caution-later',date:'2026-12-02',published:'2026-12-02T03:00:00Z',summary:undefined,summaryKind:undefined};
+assert.equal(groupStories([cautionAnchor,laterCaution]).length,2,'separate dated notices');
+const anonymousCaution={...cautionAnchor,id:'anonymous-caution',title:'커버드콜 ETF, 높은 분배율에도 원금 손실 주의',summary:undefined,summaryKind:undefined};
+const fscCaution={...anonymousCaution,id:'fsc-caution',title:'금융위, 커버드콜 ETF 높은 분배율 투자 주의 당부'};
+assert(!bulletinEventKeys([cautionAnchor,fscCaution,anonymousCaution]).has(anonymousCaution.id),'missing agency must not bridge competing institutions');
+assert.equal(groupStories(cautionArticles,false).length,31,'uncompressed view retains all originals');
+console.log('PASS: December 2 full edition: 31 investor-warning reports become one verified card in three orders; original URLs and other brief issues retained; institution, strategy, action, opinion, product, date and ambiguity guards');

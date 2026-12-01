@@ -261,6 +261,30 @@ export function releaseEventKeys(articles:Article[],claimed:Map<string,string>=n
 export function bulletinEventKeys(articles:Article[]):Map<string,string>{
  const keys=new Map<string,string>();
  const rows=articles.map(a=>({a,t:compact(a.title)}));
+ // Investor notices are one event even when each publisher quotes a different
+ // risk. Match institution + investment strategy + notice type before lexical
+ // similarity; enforcement, new rules and editorial analysis remain separate.
+ const institutions:[RegExp,string][]=[[/금감원|금융감독원/,'fss'],[/금융위(?:원회)?/,'fsc'],[/한국거래소/,'krx']];
+ const cautions=rows.flatMap(r=>{
+  if(!/ETF|상장지수펀드/.test(r.t)||!/커버드콜|COVERED.?CALL/.test(r.t))return [];
+  if(/칼럼|기고|오피니언|기자수첩|인터뷰|사설|비교|반박|해명|후속|정정|취소|철회|제재|과징금|조사|검사|적발|규제|개정|법안|의무화|거래정지|상장폐지|청산|판매중단|분배금중단/.test(r.t))return [];
+  const agencies=institutions.filter(([re])=>re.test(r.t)).map(([,name])=>name);
+  if(agencies.length>1)return [];
+  const warning=/주의|유의|경고|금물|현혹|맹신|손실|위험|확정수익|수익보장|분배금.*원금|원금.*분배금/.test(r.t);
+  if(!warning)return [];
+  // A distinctly named fund is a product event, not a strategy-wide notice.
+  if(/(?:ACE|TIGER|KODEX|RISE|SOL|PLUS|HANARO|KIWOOM|TIMEFOLIO)[가-힣0-9]|\([A-Z]{2,5}\)/.test(r.t))return [];
+  const explicit=r.t.match(/(?:(\d{1,2})월)?(\d{1,2})일(?:발표|안내|배포)/);
+  const noticeDate=explicit?r.a.date.slice(0,4)+'-'+(explicit[1]||r.a.date.slice(5,7)).padStart(2,'0')+'-'+explicit[2].padStart(2,'0'):r.a.date;
+  return [{...r,agency:agencies[0]||'',noticeDate}];
+ });
+ for(const r of cautions){
+  const peers=cautions.filter(p=>p.noticeDate===r.noticeDate&&near(r.a,p.a)&&p.agency);
+  const agencies=[...new Set(peers.map(p=>p.agency))];
+  // An omitted institution may inherit only an unambiguous nearby notice.
+  const agency=r.agency||(agencies.length===1?agencies[0]:'');
+  if(agency)keys.set(r.a.id,['bulletin','investor-caution',agency,'covered-call',r.noticeDate].join(':'));
+ }
  const assign=(r:typeof rows[number],family:string,detail:string,peers:typeof rows)=>{
   const dates=peers.filter(p=>Math.abs(Date.parse(p.a.published)-Date.parse(r.a.published))<=72*3600000).map(p=>p.a.date).sort();
   if(dates.length)keys.set(r.a.id,['bulletin',family,dates[0],detail].join(':'));
