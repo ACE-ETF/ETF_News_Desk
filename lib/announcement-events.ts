@@ -125,6 +125,10 @@ export function announcementEventKeys(articles:Article[]):Map<string,string>{
    const quoted=[...r.a.title.matchAll(/['‘“"]([^'’”"]+)['’”"]/g)].map(m=>compact(m[1]).replace(/ETF$/,'').replace(new RegExp('^'+x.issuer),''));
    if(quoted.some(n=>n.length>5&&/액티브|인프라|반도체|채권|TOP\d/.test(n)&&!alias.includes(n)))return false;
    if(r.title.includes(alias))return true;
+   // A basket of three indices is one fund, not three ETF launches. Resolve
+   // the description only against the verified named US three-index basket.
+   if(/미국(?:대표)?3대지수|미국대표지수3종/.test(r.title)
+     && /미국3개지수액티브$/.test(x.product))return true;
    const description=r.title.replace(/반도체대신/g,'');
    const features=[/병목/,/에이전트/,/반도체/,/전력/,/냉각/,/광통신/,/데이터센터/,/LLM/,/회사채/,/초대형주/].filter(f=>f.test(description));
    const evidence=x.title+x.body;

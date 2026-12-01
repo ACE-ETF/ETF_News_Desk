@@ -45,7 +45,7 @@ function isCoveredBatteryRoundup(story: Story, stories: Story[]): boolean {
 }
 export function briefStories(stories:Story[],limit=10){
  const rating=(s:Story)=>Math.max(...[s.a,...s.others].map(a=>importance(a).score));
- const eligible=stories.filter(s=>!sourceDateNote(s.a)&&rating(s)>=20&&s.a.category!=='마케팅'&&!isCoveredBatteryRoundup(s,stories));
+ const eligible=stories.filter(s=>!sourceDateNote(s.a)&&rating(s)>=20&&s.a.category!=='마케팅'&&!isRoundupTitle(s.a.title)&&!isCoveredBatteryRoundup(s,stories));
  const selected:Story[]=[];const counts=new Map<string,number>();
  const add=(story:Story)=>{if(selected.length>=limit||selected.includes(story))return false;if(isCryptoStory(story.a)&&selected.some(s=>isCryptoStory(s.a)))return false;const n=counts.get(story.a.category)||0;if(n>=Math.ceil(limit*0.4)&&rating(story)<60)return false;selected.push(story);counts.set(story.a.category,n+1);return true};
  // Use the incoming importance/time order; no reserved slots for an editorial theme.

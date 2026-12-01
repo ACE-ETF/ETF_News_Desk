@@ -539,7 +539,7 @@ for(const input of [releaseFixture,[...releaseFixture].reverse(),[...releaseFixt
   assert.equal(shown.length,1,String(query));
  }
 }
-const {releaseEventKeys}=await import(announcementURL);
+const {releaseEventKeys,isRoundupTitle}=await import(announcementURL);
 const payoutOriginal=releaseFixture.find(a=>a.id===representativeIds.payout);
 for(const title of [
  'KIWOOM 코스닥150커버드콜액티브 ETF 12월 분배율 2.52%',
@@ -629,3 +629,16 @@ const fscCaution={...anonymousCaution,id:'fsc-caution',title:'금융위, 커버�
 assert(!bulletinEventKeys([cautionAnchor,fscCaution,anonymousCaution]).has(anonymousCaution.id),'missing agency must not bridge competing institutions');
 assert.equal(groupStories(cautionArticles,false).length,31,'uncompressed view retains all originals');
 console.log('PASS: December 2 full edition: 31 investor-warning reports become one verified card in three orders; original URLs and other brief issues retained; institution, strategy, action, opinion, product, date and ambiguity guards');
+
+const indexLaunchReports=cautionEdition.filter(a=>/미래에셋/.test(a.title)&&/3개지수|3대\s*지수|대표\s*지수\s*3종/.test(a.title));
+assert.equal(indexLaunchReports.length,13);
+for(const input of [cautionEdition,[...cautionEdition].reverse(),[...cautionEdition].sort(compareImportance)]){
+ const groups=compressFlowTopics(groupStories(input));
+ const launches=groups.filter(s=>[s.a,...s.others].some(a=>indexLaunchReports.some(c=>c.id===a.id)));
+ assert.equal(launches.length,1,'three-index basket launch aliases must occupy one card');
+ assert.equal(launches[0].others.length,12);
+ assert.equal(launches[0].a.summaryKind,'summary');
+ const brief=briefStories(groups);
+ assert(!brief.some(s=>isRoundupTitle(s.a.title)),'general roundups must not repeat single-event cards in the brief');
+}
+console.log('PASS: all 13 three-index basket launch reports use one verified representative; general roundups remain outside the brief');
