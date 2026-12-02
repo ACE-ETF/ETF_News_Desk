@@ -1,7 +1,7 @@
 import {matchingArticle,canonicalArticleUrl,commonProductDecision,differentPolicyActions,withinEventHours,EVENT_HOURS} from './event-identity';
 import {launchEventKeys} from './launch-events';
 import {announcementEventKeys,releaseEventKeys,bulletinEventKeys,isRoundupTitle} from './announcement-events';
-import {fundFlowAnnouncementKeys} from './fund-flow-announcements';
+import {fundFlowAnnouncementKeys,isFirstDayFlowReport} from './fund-flow-announcements';
 import {isBondAumStory,bondMilestoneKeys} from './bond-milestones';
 import {canJoinUnspecifiedFlow} from './overseas-events';
 import {sourceDateNote} from './insights';
@@ -171,6 +171,12 @@ export function groupStories(input:Article[],enabled=true):Story[]{
    if(a.id===b.id||urls.get(a.id)===urls.get(b.id))return yes('same-url');
    if(differentPolicyActions(a,b))return no('different-policy-actions');
    if(isRoundupTitle(a.title)!==isRoundupTitle(b.title))return no('roundup-versus-single-event');
+   const firstA=isFirstDayFlowReport(a),firstB=isFirstDayFlowReport(b);
+   if(firstA||firstB){
+    const fa=flowAnnouncementKeys.get(a.id),fb=flowAnnouncementKeys.get(b.id);
+    if(fa?.startsWith('first-day-flow:')&&fb?.startsWith('first-day-flow:'))return fa===fb&&withinEventHours(a,b,EVENT_HOURS.product)?yes('first-day-flow'):no('different-first-day-flow');
+    return no(firstA!==firstB?'first-day-versus-other-event':'unresolved-first-day-flow');
+   }
    const productA=productKeys.get(a.id),productB=productKeys.get(b.id);
    if(productA&&productB&&withinEventHours(a,b,24)){
     const deadline=(t:string)=>t.match(/(\d{1,2})일까지/)?.[1],da=deadline(a.title),db=deadline(b.title);

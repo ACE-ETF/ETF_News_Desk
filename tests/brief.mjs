@@ -2,7 +2,7 @@ import fs from 'node:fs';import {stripTypeScriptTypes} from 'node:module';import
 const url=s=>'data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(s,{mode:'transform'})).toString('base64');
 const identityURL=url(fs.readFileSync('lib/event-identity.ts','utf8'));
 const bondMilestonesURL=url(fs.readFileSync('lib/bond-milestones.ts','utf8'));
-const insightURL=url(fs.readFileSync('lib/insights.ts','utf8'));const holidayURL=url(fs.readFileSync('lib/holidays.ts','utf8'));const classifyURL=url(fs.readFileSync('lib/classify.ts','utf8').replaceAll('./holidays',holidayURL));const rankURL=url(fs.readFileSync('lib/ranking.ts','utf8').replaceAll('./classify',classifyURL).replaceAll('./insights',insightURL));const {compareImportance}=await import(rankURL);const distributionURL=url(fs.readFileSync('lib/distribution-events.ts','utf8'));const overseasURL=url(fs.readFileSync('lib/overseas-events.ts','utf8'));const statementURL=url(fs.readFileSync('lib/statement-events.ts','utf8'));const eventsURL=url(fs.readFileSync('lib/story-events.ts','utf8').replaceAll('./event-identity',identityURL).replaceAll('./statement-events',statementURL).replaceAll('./overseas-events',overseasURL));const flowAnnouncementURL=url(fs.readFileSync('lib/fund-flow-announcements.ts','utf8'));
+const insightURL=url(fs.readFileSync('lib/insights.ts','utf8'));const holidayURL=url(fs.readFileSync('lib/holidays.ts','utf8'));const classifyURL=url(fs.readFileSync('lib/classify.ts','utf8').replaceAll('./holidays',holidayURL));const rankURL=url(fs.readFileSync('lib/ranking.ts','utf8').replaceAll('./classify',classifyURL).replaceAll('./insights',insightURL));const {compareImportance}=await import(rankURL);const distributionURL=url(fs.readFileSync('lib/distribution-events.ts','utf8'));const overseasURL=url(fs.readFileSync('lib/overseas-events.ts','utf8'));const statementURL=url(fs.readFileSync('lib/statement-events.ts','utf8'));const eventsURL=url(fs.readFileSync('lib/story-events.ts','utf8').replaceAll('./event-identity',identityURL).replaceAll('./statement-events',statementURL).replaceAll('./overseas-events',overseasURL));const flowAnnouncementURL=url(fs.readFileSync('lib/fund-flow-announcements.ts','utf8').replaceAll('./event-identity',identityURL));
 const launchURL=url(fs.readFileSync('lib/launch-events.ts','utf8'));
 const announcementURL=url(fs.readFileSync('lib/announcement-events.ts','utf8').replaceAll('./event-identity',identityURL));
 const {releaseEventKeys,isRoundupTitle}=await import(announcementURL);
@@ -676,3 +676,45 @@ for(const fixture of [cautionEdition,weekend,releaseFixture]){
  assert(grouped.filter(s=>s.others.length).every(s=>s.groupingReasons.length),'each merged event has inspectable matching reasons');
 }
 console.log('PASS: common multi-strategy warnings, institution ambiguity, new-product aliases, canonical URLs, missing-period bridges, sort-invariant membership/representatives, idempotence, source immutability and matching reasons');
+
+// A first-day flow is a new event after a listing. The edition supplies the
+// product catalogue, including shortened, brandless and descriptive headlines.
+const firstDayEdition=JSON.parse(fs.readFileSync('tests/fixtures/syndication-2026-12-03.json','utf8')).articles;
+const firstDayReports=firstDayEdition.filter(a=>/180억/.test(a.title)&&/첫날/.test(a.title));
+assert.equal(firstDayReports.length,8);
+const firstDayIds=new Set(firstDayReports.map(a=>a.id));
+for(const input of [firstDayEdition,[...firstDayEdition].reverse(),[...firstDayEdition].sort(compareImportance)]){
+ const grouped=groupStories(input);
+ const selected=grouped.filter(s=>[s.a,...s.others].some(a=>firstDayIds.has(a.id)));
+ assert.equal(selected.length,1,'all first-day 180억원 purchase reports occupy one card');
+ assert.equal(selected[0].others.length,7);
+ assert(selected[0].groupingReasons.includes('first-day-flow'));
+ assert.equal(briefStories(grouped).filter(s=>[s.a,...s.others].some(a=>firstDayIds.has(a.id))).length,1);
+ assert.deepEqual(new Set(grouped.flatMap(s=>[s.a,...s.others]).map(a=>a.url)),new Set(input.map(a=>a.url)));
+ assert(!selected[0].others.some(a=>!/180억/.test(a.title)),'a launch campaign without the flow figure is a separate event');
+}
+const firstDayAnchor=firstDayReports.find(a=>/TIGER/.test(a.title)&&/개인/.test(a.title));
+for(const [i,title] of [
+ '미래에셋운용 TIGER 미국3개지수액티브 ETF 상장 첫날 개인 순매수 190억원',
+ '미래에셋운용 TIGER 미국3개지수액티브 ETF 상장 첫날 기관 순매수 180억원',
+ '미래에셋운용 TIGER 미국3개지수액티브 ETF 상장 첫날 개인 순매도 180억원',
+ '미래에셋운용 TIGER 미국3개지수액티브 ETF 상장 첫날 개인 순유입 180억원',
+ '미래에셋운용 TIGER 미국3개지수액티브 ETF 상장 첫날 개인 순매수 180억달러',
+ '미래에셋운용 TIGER 미국3개지수액티브 ETF 하루 개인 순매수 180억원',
+ '미래에셋운용 TIGER 미국3개지수액티브 ETF 올해 개인 순매수 180억원',
+ '미래에셋운용 TIGER 미국3개지수액티브 ETF 신규 상장',
+ '미래에셋운용 TIGER 미국3개지수액티브 ETF 상장 기념 현장 행사',
+].entries()){
+ const other={...firstDayAnchor,id:'first-day-negative-'+i,url:'https://example.com/first-day-negative/'+i,title};
+ assert.equal(groupStories([firstDayAnchor,other]).length,2,title);
+}
+const unnamedFirstDay=firstDayReports.find(a=>/신규 ETF/.test(a.title));
+const competingFirstDay={...firstDayAnchor,id:'first-day-other-product',url:'https://example.com/first-day-other-product',title:'미래에셋운용 TIGER 미국배당성장액티브 ETF 상장 첫날 개인 순매수 180억원'};
+assert.equal(groupStories([firstDayAnchor,competingFirstDay,unnamedFirstDay]).length,3,'a generic new-ETF title cannot bridge two products reporting the same first-day amount');
+const newProduct=[
+ {...firstDayAnchor,id:'new-first-day-1',url:'https://example.com/new-first-day-1',title:'한투운용 ACE 미래전력인프라액티브 ETF 상장 첫날 개인 순매수 42억원'},
+ {...firstDayAnchor,id:'new-first-day-2',url:'https://example.com/new-first-day-2',title:'한국투자신탁운용 미래전력인프라 ETF 첫 거래일 개인 42억 순매수'},
+];
+assert.equal(groupStories(newProduct).length,1,'product catalogue resolution also works for another manager and a previously unknown product');
+assert.deepEqual(signature(groupStories([...firstDayEdition].reverse())),signature(groupStories(firstDayEdition)));
+console.log('PASS: December 3 full edition: 8 first-day flow aliases use one card; exact amounts, investors, metrics, currencies, periods, launches, campaigns and competing-product ambiguity stay separate');

@@ -1,3 +1,4 @@
+import {managerIds,managerRules} from './event-identity';
 import type {Article} from './news';
 
 const issuers: [RegExp,string][] = [
@@ -41,8 +42,9 @@ export function fundFlowAnnouncementKeys(articles:Article[]):Map<string,string>{
   return [{a,title,issuer:names[0],named:[...new Set(named)],bodyNames:[...new Set(bodyNames)],titleMetrics:metrics(title),bodyMetrics:metrics(body),period:period(title)}];
  });
  const anchors=records.filter(r=>r.bodyNames.length===1&&r.bodyNames[0].startsWith(r.issuer)&&r.bodyMetrics.some(m=>m.kind==='inflow'&&m.period==='ytd'&&m.currency==='KRW'));
- const keys=new Map<string,string>([...mixedKeys,...cashFundFlowKeys(articles)]);
+ const keys=new Map<string,string>([...mixedKeys,...cashFundFlowKeys(articles),...firstDayFlowKeys(articles)]);
  for(const r of records){
+  if(keys.get(r.a.id)?.startsWith('first-day-flow:'))continue;
   const candidates=anchors.filter(anchor=>{
    if(r.a.date!==anchor.a.date||r.issuer!==anchor.issuer||Math.abs(Date.parse(r.a.published)-Date.parse(anchor.a.published))>18*3600000)return false;
    if(r.period&&r.period!=='ytd')return false;
@@ -60,6 +62,69 @@ export function fundFlowAnnouncementKeys(articles:Article[]):Map<string,string>{
    return ['fund-flow',a.a.date,a.bodyNames[0],'ytd',flow.value].join(':');
   }))];
   if(signatures.length===1)keys.set(r.a.id,signatures[0]);
+ }
+ return keys;
+}
+
+export function isFirstDayFlowReport(a:Pick<Article,'title'>){
+ const t=compact(a.title);
+ return /상장첫날|상장당일|첫거래일|첫날/.test(t)&&/순매수|순매도|순유입|순유출|몰려/.test(t);
+}
+
+// Learn exact product names from this edition, then resolve brandless names and
+// index-basket descriptions against that catalogue. The event is first-session
+// trading, independently of the fund's earlier listing announcement or campaign.
+function firstDayFlowKeys(articles:Article[]):Map<string,string>{
+ const brands='KODEX|TIGER|ACE|RISE|SOL|PLUS|HANARO|KIWOOM';
+ const normalize=(s:string)=>compact(s).replace(/美/g,'미국');
+ const names=(s:string)=>[...new Set([...normalize(s).matchAll(new RegExp('('+brands+')([가-힣A-Z0-9&+().%/-]{2,75}?)(?=ETF|[，,;:])','g'))].map(m=>m[1]+m[2]))];
+ const skeleton=(s:string)=>s.replace(new RegExp('^(?:'+brands+')'),'').replace(/액티브$/,'')
+  .replace(/미국대표/g,'미국').replace(/(?:대표)?지수(\d+)종/g,'$1지수').replace(/(\d+)(?:개|대)지수/g,'$1지수');
+ const catalogue=[...new Set(articles.flatMap(a=>[...names(a.title),...(a.summaryKind==='summary'?names(a.summary||''):[])]))];
+ const rows=articles.flatMap(a=>{
+  const t=normalize(a.title),managers=managerIds(a.title);
+  if(managers.length!==1||!isFirstDayFlowReport(a)||!/ETF/.test(t))return [];
+  if(/비교|전망|예상|목표|정정|취소|연기|순자산|거래대금|거래량|이모저모|금융권|칼럼|오피니언/.test(t))return [];
+  const values=[...t.matchAll(/(\d[\d,]*(?:\.\d+)?)(천)?(조|억)(?:(\d[\d,]*)억)?(?:원)?/g)];
+  if(values.length!==1)return [];
+  const m=values[0],tail=t.slice((m.index||0)+m[0].length);
+  if(/^(?:달러|USD|유로|EUR|위안)/.test(tail)||/\$/.test(t))return [];
+  const value=Number(m[1].replace(/,/g,''))*(m[2]?1000:1)*(m[3]==='조'?1e12:1e8)+Number((m[4]||'0').replace(/,/g,''))*1e8;
+  const actors=['개인','기관','외국인'].filter(v=>t.includes(v));if(actors.length>1)return [];
+  const metrics=['순매수','순매도','순유입','순유출'].filter(v=>t.includes(v));if(metrics.length>1)return [];
+  const metric=metrics[0]||'',investor=actors[0]||'';
+  const explicit=t.match(/(?:(\d{1,2})월)?(\d{1,2})일(?:신규)?상장/);
+  const reference=explicit?a.date.slice(0,4)+'-'+(explicit[1]||a.date.slice(5,7)).padStart(2,'0')+'-'+explicit[2].padStart(2,'0'):'';
+  const named=names(a.title),description=skeleton(t);
+  const quoted=[...a.title.matchAll(/['‘“"]([^'’”"]+)['’”"]/g)].map(m=>skeleton(normalize(m[1]).replace(/ETF$/,'')));
+  const candidates=catalogue.filter(product=>{
+   if(!product.startsWith(managers[0]))return false;
+   if(named.length)return named.every(n=>n===product);
+   const alias=skeleton(product);
+   if(quoted.some(q=>/액티브|지수|TOP\d|반도체|채권|배당/.test(q)&&q!==alias))return false;
+   return description.includes(alias);
+  });
+  return [{a,t,issuer:managers[0],value,metric,investor,reference,named,candidates}];
+ });
+ const anchors=rows.filter(r=>r.candidates.length===1&&r.metric);
+ const keys=new Map<string,string>();
+ for(const r of rows){
+  const nearby=anchors.filter(p=>p.issuer===r.issuer&&p.value===r.value&&Math.abs(Date.parse(p.a.published)-Date.parse(r.a.published))<=18*3600000
+   &&(!r.metric||r.metric===p.metric)&&(!r.investor||!p.investor||r.investor===p.investor)
+   &&(!r.reference||!p.reference||r.reference===p.reference));
+  let products=r.candidates;
+  // A title without a product description can inherit one only when the exact
+  // amount, first-day horizon and manager identify a single nearby product.
+  const genericText=normalize(managerRules.filter(([,id])=>id===r.issuer).reduce((text,[pattern])=>text.replace(new RegExp(pattern.source,'gi'),''),r.a.title));
+  const generic=/신규ETF|상장첫날/.test(r.t)&&!r.named.length
+   &&!/[‘“'"]/.test(r.a.title)&&!/(?:미국|글로벌|한국|중국|일본|지수|반도체|채권|배당|로봇|레버리지|인버스)/.test(genericText);
+  if(!products.length&&generic)products=[...new Set(nearby.map(p=>p.candidates[0]))];
+  if(products.length!==1)continue;
+  const peers=nearby.filter(p=>p.candidates[0]===products[0]);
+  const metrics=[...new Set(peers.map(p=>p.metric))],investors=[...new Set(peers.map(p=>p.investor).filter(Boolean))],references=[...new Set(peers.map(p=>p.reference).filter(Boolean))];
+  if(!peers.length||!r.metric&&metrics.length!==1||!r.investor&&investors.length>1||!r.reference&&references.length>1)continue;
+  const metric=r.metric||metrics[0],investor=r.investor||(investors.length===1?investors[0]:'unspecified'),reference=r.reference||references[0]||peers.map(p=>p.a.date).sort()[0];
+  keys.set(r.a.id,['first-day-flow',r.issuer,products[0],reference,'first-session',investor,metric,r.value,'KRW'].join(':'));
  }
  return keys;
 }

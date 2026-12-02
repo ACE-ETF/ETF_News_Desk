@@ -67,6 +67,7 @@ function product(text:string){
 }
 function horizon(text:string){
  const t=compactEventText(text);
+ if(/상장첫날|상장당일|첫거래일|첫날/.test(t))return 'first-session';
  if(/하루|일간|당일|일일|전일|어제|DAILY/.test(t))return 'day';
  if(/연초|올해|올들어|YTD/.test(t))return 'ytd';
  const n=t.match(/(\d+)(개월|년|주간)/);if(n)return n[1]+n[2];
