@@ -1,3 +1,4 @@
+import {matchingArticle,canonicalArticleUrl,commonProductDecision,differentPolicyActions,withinEventHours,EVENT_HOURS} from './event-identity';
 import {launchEventKeys} from './launch-events';
 import {announcementEventKeys,releaseEventKeys,bulletinEventKeys,isRoundupTitle} from './announcement-events';
 import {fundFlowAnnouncementKeys} from './fund-flow-announcements';
@@ -8,7 +9,7 @@ import {distributionEventKeys} from './distribution-events';
 import {canGroupStories,canJoinRecordMilestone,isCryptoStory} from './story-events';
 import {importance} from './ranking';
 import type {Article} from './news';
-export type Story={a:Article;others:Article[];relatedKind?:'coverage'};
+export type Story={a:Article;others:Article[];relatedKind?:'coverage';groupingReasons?:string[]};
 function aceAllocationSeminarKey(article: Article): string {
  const title = article.title.normalize('NFKC');
  if (!/한투운용|한국투자신탁운용/.test(title) || !/채권\s*혼합/.test(title) || !/ETF/i.test(title)) return '';
@@ -75,11 +76,12 @@ export function performanceEventKeys(articles:Article[]):Map<string,string>{
   const raw=match?.[1]||'',value=match?Number(raw):undefined,precision=raw.includes('.')?raw.split('.')[1].length:0;
   const period=title.match(/(\d+)(개월|년)(?:간)?수익률/)?.[0]||(/연초|올해/.test(title)?'ytd':/상장후|상장이후|출시후/.test(text)?'inception':'');
   const payouts=[...text.matchAll(/(?:분배금|배당금)(?:은|이|이?좌당|1좌당|누적|총|약)*?(\d[\d,]*)원/g)].map(m=>Number(m[1].replace(/,/g,'')));
-  return {a,title,issuer:issuer[0],product,value,precision,period,payouts};
+  return {a,title,issuer:issuer[0],product,value,precision,period,payouts,rank:title.match(/(\d+)위/)?.[1]||''};
  }).filter((x):x is NonNullable<typeof x>=>!!x);
  const keys=new Map<string,string>();
  const compatible=(x:typeof records[number],y:typeof records[number])=>{
   if(x.period&&y.period&&x.period!==y.period)return false;
+  if(x.rank&&x.rank!==y.rank&&!(y.a.summaryKind==='summary'&&compact(y.a.summary||'').includes(x.rank+'위')))return false;
   const tolerance=Math.pow(10,-Math.min(x.precision,y.precision))/2;
   return (x.value===undefined||y.value===undefined||Math.abs(x.value-y.value)<tolerance+1e-8)&&(!x.payouts.length||!y.payouts.length||x.payouts.some(n=>y.payouts.includes(n)));
  };
@@ -123,43 +125,128 @@ function productAnnouncementKey(a:Article):string {
  return '';
 }
 
-function preferRepresentative(a:Article,b:Article){
- if(isRoundupTitle(a.title)!==isRoundupTitle(b.title))return !isRoundupTitle(a.title);
- if((a.summaryKind==='summary')!==(b.summaryKind==='summary'))return a.summaryKind==='summary';
- return !!a.summary&&!b.summary;
+function representativeScore(a:Article){
+ const t=a.title;
+ return (isRoundupTitle(t)?0:1e6)+(a.summaryKind==='summary'?1e5:0)+importance(a).score*100
+  +(a.summary?1000:0)+(t.match(/\d[\d,.]*\s*(?:조|억|원|%)/g)?.length||0)*15
+  +(/연초|올해|일간|주간|월간|\d+개월|\d+년/.test(t)?20:0)+Math.min(t.length,150)/10;
 }
+function compareRepresentative(a:Article,b:Article){
+ return representativeScore(b)-representativeScore(a)||b.published.localeCompare(a.published)||a.id.localeCompare(b.id);
+}
+type Match={same:boolean;conflict:boolean;reason:string};
 
-export function groupStories(articles:Article[],enabled=true):Story[]{
- const batteryAnchors = new Set(articles.filter(a => /전고체배터리ESS\s*TOP2플러스/i.test(a.title)).map(batteryMilestone).filter(Boolean));
+export function groupStories(input:Article[],enabled=true):Story[]{
+ if(!enabled)return input.map(a=>({a,others:[]}));
+ const originals=new Map(input.map(a=>[a.id,a]));
+ const articles=[...originals.values()].map(matchingArticle);
+ const batteryAnchors=new Set(articles.filter(a=>/전고체배터리ESS\s*TOP2플러스/i.test(a.title)).map(batteryMilestone).filter(Boolean));
  const launchKeys=launchEventKeys(articles);
  const flowAnnouncementKeys=fundFlowAnnouncementKeys(articles);
  const announcementKeys=new Map([...announcementEventKeys(articles),...releaseEventKeys(articles,flowAnnouncementKeys),...bulletinEventKeys(articles)]);
  const performanceKeys=performanceEventKeys(articles);
  const distributionKeys=distributionEventKeys(articles);
  const bondKeys=bondMilestoneKeys(articles);
+ const taxGuideAnchors=new Set(articles.filter(a=>/절세.{0,12}가이드\s*북/.test(a.title)&&/발간|출시|공개/.test(a.title)).map(taxGuideKey).filter(Boolean));
  const storyKey=(a:Article)=>{const t=a.title;
- if(/한화(?:자산)?운용|\bPLUS\b/i.test(t)&&/HBM/i.test(t)&&/순매수|개인.*(?:유입|자금)/.test(t))return 'hanwha:hbm:personal-flow:'+a.date;
- const issuer=/한화(?:자산)?운용/.test(t)?'한화':/키움(?:투자)?(?:자산)?운용|KIWOOM/i.test(t)?'키움':'';const theme=/HBM.*반도체|HBM/i.test(t)?'HBM':/코스닥\s*150.*커버드콜/.test(t)?'코스닥150커버드콜':'';const amount=t.match(/(\d[\d,]*(?:\.\d+)?)\s*(조|억)/);const flow=/순자산/.test(t)?'순자산':/유입|순매수|순유입/.test(t)?'유입':'';if(issuer&&theme&&amount&&flow)return [issuer,theme,flow,amount[1].replace(/,/g,''),amount[2]].join(':');if(!/특별\s*배당|특별\s*분배|분배금|분배/.test(a.title))return '';const fund=a.title.replace(/\s+/g,'').toUpperCase().match(/(ACE|TIGER|KODEX|RISE|SOL|PLUS|HANARO|KIWOOM)(코스피200|코스닥150|200)/)?.[0];return fund?'distribution:'+fund+':'+(a.title.match(/(\d{1,2})월/)?.[1]||a.date.slice(5,7)).padStart(2,'0'):''};
- const taxGuideAnchors = new Set(articles.filter(a => /절세.{0,12}가이드\s*북/.test(a.title) && /발간|출시|공개/.test(a.title)).map(taxGuideKey).filter(Boolean));
- const result:Story[]=[];
- for(const a of articles){
-  const found=enabled?result.find(x=>{const productA=productAnnouncementKey(a),productB=productAnnouncementKey(x.a);if(productA&&productB&&Math.abs(Date.parse(a.published)-Date.parse(x.a.published))<=24*3600000){const deadline=(t:string)=>t.match(/(\d{1,2})일까지/)?.[1];const da=deadline(a.title),db=deadline(x.a.title);if(da&&db&&da!==db)return false;return productA===productB;}const aa=announcementKeys.get(a.id),ab=announcementKeys.get(x.a.id);if(aa&&ab)return aa===ab;const la=launchKeys.get(a.id),lb=launchKeys.get(x.a.id);if(la&&lb)return la===lb;const fa=flowAnnouncementKeys.get(a.id),fb=flowAnnouncementKeys.get(x.a.id);if(fa&&fb)return fa===fb;const pa=performanceKeys.get(a.id),pb=performanceKeys.get(x.a.id);if(pa&&pb)return pa===pb;const seminar=aceAllocationSeminarKey(a);if(seminar&&seminar===aceAllocationSeminarKey(x.a))return true;const comic=kiwoomComicKey(a);if(comic&&comic===kiwoomComicKey(x.a))return true;const battery=batteryMilestone(a);if(battery&&batteryAnchors.has(battery)&&battery===batteryMilestone(x.a))return true;const guide=taxGuideKey(a);if(guide&&taxGuideAnchors.has(guide)&&guide===taxGuideKey(x.a))return true;if(isBondAumStory(a)&&isBondAumStory(x.a)){const ka=bondKeys.get(a.id),kb=bondKeys.get(x.a.id);return !!ka&&ka===kb}const da=distributionKeys.get(a.id),db=distributionKeys.get(x.a.id);if(da&&db)return da===db;const flow=canJoinUnspecifiedFlow(a,x.a,articles);if(flow!==undefined)return flow;const milestone=canJoinRecordMilestone(a,x.a,articles);if(milestone!==undefined)return milestone;const key=storyKey(a);return (key&&key===storyKey(x.a)&&a.date===x.a.date)||canGroupStories(a,x.a)}):undefined;
-  if(found){if(![found.a,...found.others].some(b=>b.id===a.id||b.url===a.url)){if(preferRepresentative(a,found.a)){found.others.push(found.a);found.a=a}else found.others.push(a)}}else result.push({a,others:[]});
+  if(/한화(?:자산)?운용|\bPLUS\b/i.test(t)&&/HBM/i.test(t)&&/순매수|개인.*(?:유입|자금)/.test(t))return 'hanwha:hbm:personal-flow:'+a.date;
+  const issuer=/한화(?:자산)?운용/.test(t)?'한화':/키움(?:투자)?(?:자산)?운용|KIWOOM/i.test(t)?'키움':'';
+  const theme=/HBM.*반도체|HBM/i.test(t)?'HBM':/코스닥\s*150.*커버드콜/.test(t)?'코스닥150커버드콜':'';
+  const amount=t.match(/(\d[\d,]*(?:\.\d+)?)\s*(조|억)/),flow=/순자산/.test(t)?'순자산':/유입|순매수|순유입/.test(t)?'유입':'';
+  if(issuer&&theme&&amount&&flow)return [issuer,theme,flow,amount[1].replace(/,/g,''),amount[2]].join(':');
+  if(!/특별\s*배당|특별\s*분배|분배금|분배/.test(t))return '';
+  const fund=t.replace(/\s+/g,'').toUpperCase().match(/(ACE|TIGER|KODEX|RISE|SOL|PLUS|HANARO|KIWOOM)(코스피200|코스닥150|200)/)?.[0];
+  return fund?'distribution:'+fund+':'+(t.match(/(\d{1,2})월/)?.[1]||a.date.slice(5,7)).padStart(2,'0'):'';
+ };
+ const yes=(reason:string):Match=>({same:true,conflict:false,reason});
+ const no=(reason:string):Match=>({same:false,conflict:true,reason});
+ const unknown:Match={same:false,conflict:false,reason:'insufficient-evidence'};
+ const cache=new Map<string,Match>();
+ const urls=new Map(articles.map(a=>[a.id,canonicalArticleUrl(a.url)]));
+ const productKeys=new Map(articles.map(a=>[a.id,productAnnouncementKey(a)]));
+ const fallbackKeys=new Map(articles.map(a=>[a.id,storyKey(a)]));
+ const match=(a:Article,b:Article):Match=>{
+  const cacheKey=JSON.stringify([a.id,b.id].sort());const prior=cache.get(cacheKey);if(prior)return prior;
+  const decide=():Match=>{
+   if(a.id===b.id||urls.get(a.id)===urls.get(b.id))return yes('same-url');
+   if(differentPolicyActions(a,b))return no('different-policy-actions');
+   if(isRoundupTitle(a.title)!==isRoundupTitle(b.title))return no('roundup-versus-single-event');
+   const productA=productKeys.get(a.id),productB=productKeys.get(b.id);
+   if(productA&&productB&&withinEventHours(a,b,24)){
+    const deadline=(t:string)=>t.match(/(\d{1,2})일까지/)?.[1],da=deadline(a.title),db=deadline(b.title);
+    if(da&&db&&da!==db)return no('different-deadlines');
+    // A scoped announcement still has to respect explicit payout/amount facts.
+    if(commonProductDecision(a,b)===false)return no('different-product-facts');
+    return productA===productB?yes('product-announcement'):no('different-product-announcements');
+   }
+   for(const [rule,keys,hours] of [
+    ['announcement',announcementKeys,EVENT_HOURS.launch],['launch',launchKeys,EVENT_HOURS.launch],
+    ['verified-flow',flowAnnouncementKeys,EVENT_HOURS.product],['performance',performanceKeys,EVENT_HOURS.product],
+   ] as [string,Map<string,string>,number][]){
+    const x=keys.get(a.id),y=keys.get(b.id);
+    if(x&&y){const limit=x.startsWith('notice:')?EVENT_HOURS.notice:hours;return x===y&&withinEventHours(a,b,limit)?yes(rule):no('different-'+rule);}
+   }
+   if(withinEventHours(a,b,EVENT_HOURS.product)){
+    for(const [rule,key] of [['allocation-seminar',aceAllocationSeminarKey],['comic',kiwoomComicKey],['battery',batteryMilestone],['tax-guide',taxGuideKey]] as [string,(a:Article)=>string][]){
+     const x=key(a),y=key(b);
+     if(x&&x===y&&(rule!=='battery'||batteryAnchors.has(x))&&(rule!=='tax-guide'||taxGuideAnchors.has(x)))return yes(rule);
+    }
+   }
+   if(isBondAumStory(a)&&isBondAumStory(b)){
+    const x=bondKeys.get(a.id),y=bondKeys.get(b.id);
+    return x&&x===y&&withinEventHours(a,b,EVENT_HOURS.product)?yes('bond-milestone'):no('different-or-ambiguous-bond-milestones');
+   }
+   const da=distributionKeys.get(a.id),db=distributionKeys.get(b.id);
+   if(da&&db)return da===db&&withinEventHours(a,b,EVENT_HOURS.product)?yes('distribution'):no('different-distributions');
+   const flow=canJoinUnspecifiedFlow(a,b,articles);
+   if(flow!==undefined)return flow?yes('unambiguous-flow-period'):no('different-or-ambiguous-flow-periods');
+   const milestone=canJoinRecordMilestone(a,b,articles);
+   if(milestone!==undefined)return milestone?yes('unambiguous-milestone'):no('different-or-ambiguous-milestones');
+   const common=commonProductDecision(a,b);
+   if(common!==undefined)return common?yes('product-event-facts'):no('different-product-facts');
+   const key=fallbackKeys.get(a.id);
+   if(key&&key===fallbackKeys.get(b.id)&&a.date===b.date&&withinEventHours(a,b,EVENT_HOURS.product))return yes('legacy-event');
+   return canGroupStories(a,b)?yes('event-or-title-evidence'):unknown;
+  };
+  const result=decide();cache.set(cacheKey,result);return result;
+ };
+ // Membership is computed in a stable evidence order, independently of the UI's
+ // importance/time sort. Compare every member, not the mutable display headline.
+ const specificity=(a:Article)=>[announcementKeys,launchKeys,flowAnnouncementKeys,performanceKeys,distributionKeys,bondKeys].filter(k=>k.has(a.id)).length*1000
+  +(a.summaryKind==='summary'?100:0)+(a.title.match(/\d+(?:[,.]\d+)*\s*(?:조|억|원|%|개월|년)/g)?.length||0)*10;
+ const ordered=[...articles].sort((a,b)=>specificity(b)-specificity(a)||compareRepresentative(originals.get(a.id)!,originals.get(b.id)!));
+ // A vague report can resemble two explicitly different events. Decide that
+ // ambiguity before attaching it anywhere, so a later reconciliation cannot
+ // silently assign it to whichever event happened to be visited first.
+ const ambiguous=new Set<string>();
+ for(const a of ordered){
+  const neighbors=ordered.filter(b=>b.id!==a.id&&match(a,b).same);
+  if(neighbors.some((b,i)=>neighbors.slice(i+1).some(c=>match(b,c).conflict)))ambiguous.add(a.id);
  }
- if(!enabled)return result;
- // A verified representative may be encountered after two partial groups.
- // Reconcile only groups whose members resolve to one unambiguous announcement.
- const merged:Story[]=[];const byAnnouncement=new Map<string,Story>();
- for(const story of result){
-  const members=[story.a,...story.others];
-  const signatures=[...new Set(members.map(a=>announcementKeys.get(a.id)).filter((s):s is string=>!!s))];
-  const key=signatures.length===1?signatures[0]:'';const prior=key?byAnnouncement.get(key):undefined;
-  if(!prior){merged.push(story);if(key)byAnnouncement.set(key,story);continue}
-  for(const a of members){
-   if([prior.a,...prior.others].some(b=>b.id===a.id||b.url===a.url))continue;
-   if(preferRepresentative(a,prior.a)){prior.others.push(prior.a);prior.a=a}else prior.others.push(a);
+ let clusters:Article[][]=[];
+ const compatible=(left:Article[],right:Article[])=>left.every(a=>right.every(b=>!match(a,b).conflict));
+ const connected=(left:Article[],right:Article[])=>left.some(a=>!ambiguous.has(a.id)&&right.some(b=>!ambiguous.has(b.id)&&match(a,b).same));
+ for(const a of ordered){
+  const candidates=clusters.filter(c=>compatible(c,[a])&&connected(c,[a]));
+  if(!candidates.length||!candidates.every(c=>candidates.every(d=>compatible(c,d)))){clusters.push([a]);continue}
+  const members=[...candidates.flat(),a];clusters=clusters.filter(c=>!candidates.includes(c));clusters.push(members);
+ }
+ // Reconcile a later alias with any member of an earlier group. A generic title
+ // touching incompatible events stays separate instead of becoming a bridge.
+ let changed=true;
+ while(changed){
+  changed=false;
+  for(const left of clusters){
+   const candidates=clusters.filter(right=>right!==left&&compatible(left,right)&&connected(left,right));
+   if(!candidates.length||!candidates.every(c=>candidates.every(d=>compatible(c,d))))continue;
+   const members=[...left,...candidates.flat()];clusters=clusters.filter(c=>c!==left&&!candidates.includes(c));clusters.push(members);changed=true;break;
   }
  }
- return merged;
+ const positions=new Map(input.map((a,i)=>[a.id,i]));
+ return clusters.sort((a,b)=>Math.min(...a.map(x=>positions.get(x.id)!))-Math.min(...b.map(x=>positions.get(x.id)!))).map(members=>{
+  const sorted=members.map(a=>originals.get(a.id)!).sort(compareRepresentative),a=sorted[0];
+  const reasons=new Set<string>();
+  for(let i=0;i<members.length;i++)for(let j=i+1;j<members.length;j++){const evidence=match(members[i],members[j]);if(evidence.same)reasons.add(evidence.reason)}
+  return {a,others:sorted.slice(1),groupingReasons:[...reasons].sort()};
+ });
 }
-

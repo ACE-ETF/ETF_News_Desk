@@ -1,10 +1,12 @@
 import fs from 'node:fs';import {stripTypeScriptTypes} from 'node:module';import assert from 'node:assert/strict';
 const url=s=>'data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(s,{mode:'transform'})).toString('base64');
+const identityURL=url(fs.readFileSync('lib/event-identity.ts','utf8'));
 const bondMilestonesURL=url(fs.readFileSync('lib/bond-milestones.ts','utf8'));
-const insightURL=url(fs.readFileSync('lib/insights.ts','utf8'));const holidayURL=url(fs.readFileSync('lib/holidays.ts','utf8'));const classifyURL=url(fs.readFileSync('lib/classify.ts','utf8').replaceAll('./holidays',holidayURL));const rankURL=url(fs.readFileSync('lib/ranking.ts','utf8').replaceAll('./classify',classifyURL).replaceAll('./insights',insightURL));const {compareImportance}=await import(rankURL);const distributionURL=url(fs.readFileSync('lib/distribution-events.ts','utf8'));const overseasURL=url(fs.readFileSync('lib/overseas-events.ts','utf8'));const statementURL=url(fs.readFileSync('lib/statement-events.ts','utf8'));const eventsURL=url(fs.readFileSync('lib/story-events.ts','utf8').replaceAll('./statement-events',statementURL).replaceAll('./overseas-events',overseasURL));const flowAnnouncementURL=url(fs.readFileSync('lib/fund-flow-announcements.ts','utf8'));
+const insightURL=url(fs.readFileSync('lib/insights.ts','utf8'));const holidayURL=url(fs.readFileSync('lib/holidays.ts','utf8'));const classifyURL=url(fs.readFileSync('lib/classify.ts','utf8').replaceAll('./holidays',holidayURL));const rankURL=url(fs.readFileSync('lib/ranking.ts','utf8').replaceAll('./classify',classifyURL).replaceAll('./insights',insightURL));const {compareImportance}=await import(rankURL);const distributionURL=url(fs.readFileSync('lib/distribution-events.ts','utf8'));const overseasURL=url(fs.readFileSync('lib/overseas-events.ts','utf8'));const statementURL=url(fs.readFileSync('lib/statement-events.ts','utf8'));const eventsURL=url(fs.readFileSync('lib/story-events.ts','utf8').replaceAll('./event-identity',identityURL).replaceAll('./statement-events',statementURL).replaceAll('./overseas-events',overseasURL));const flowAnnouncementURL=url(fs.readFileSync('lib/fund-flow-announcements.ts','utf8'));
 const launchURL=url(fs.readFileSync('lib/launch-events.ts','utf8'));
-const announcementURL=url(fs.readFileSync('lib/announcement-events.ts','utf8'));
-const briefURL=url(fs.readFileSync('lib/brief.ts','utf8').replaceAll('./announcement-events',announcementURL).replaceAll('./launch-events',launchURL).replaceAll('./fund-flow-announcements',flowAnnouncementURL).replaceAll('./bond-milestones',bondMilestonesURL).replaceAll('./insights',insightURL).replaceAll('./ranking',rankURL).replaceAll('./overseas-events',overseasURL).replaceAll('./story-events',eventsURL).replaceAll('./distribution-events',distributionURL));const {briefStories,groupStories}=await import(briefURL);
+const announcementURL=url(fs.readFileSync('lib/announcement-events.ts','utf8').replaceAll('./event-identity',identityURL));
+const {releaseEventKeys,isRoundupTitle}=await import(announcementURL);
+const briefURL=url(fs.readFileSync('lib/brief.ts','utf8').replaceAll('./event-identity',identityURL).replaceAll('./announcement-events',announcementURL).replaceAll('./launch-events',launchURL).replaceAll('./fund-flow-announcements',flowAnnouncementURL).replaceAll('./bond-milestones',bondMilestonesURL).replaceAll('./insights',insightURL).replaceAll('./ranking',rankURL).replaceAll('./overseas-events',overseasURL).replaceAll('./story-events',eventsURL).replaceAll('./distribution-events',distributionURL));const {briefStories,groupStories}=await import(briefURL);
 const make=(i,title,category)=>({a:{id:String(i),title,category,published:'2026-10-29T00:00:00Z',source:'검증',url:'https://example.com/'+i,brands:[],date:'2026-10-29'},others:[]});
 const stories=[...Array.from({length:12},(_,i)=>make(i,'ETF 순자산 '+(i+1)+'조원 돌파','수급·성과')),...Array.from({length:5},(_,i)=>make(20+i,'운용사 '+i+' ETF 총보수 인하','상품·전략')),make(30,'ETF 특별배당 지급','배당·분배'),make(31,'ETF 신규 상장','신규 상장'),make(32,'ETF 거래정지 안내','제도·시장'),make(33,'ETF 분배금 지급 안내','배당·분배'),make(34,'ETF 경품 이벤트','마케팅')].sort((a,b)=>compareImportance(a.a,b.a));
 const selected=briefStories(stories);assert.equal(selected.length,10);assert(selected.some(s=>s.a.category==='제도·시장'));assert(selected.filter(s=>s.a.category==='수급·성과').length<=4);assert(!selected.some(s=>['33','34'].includes(s.a.id)));assert.equal(stories.length,22);
@@ -32,7 +34,7 @@ assert.equal(pair('KODEX 미국S&P500 ETF 분배금 지급','KODEX 미국나스�
 assert.equal(pair('한화운용, 글로벌HBM반도체 ETF 개인 자금 6000억원 유입','PLUS 글로벌HBM반도체, 개인 순매수 1위').length,1);
 assert(isRoutineStory({title:"Bitcoin ETF Outflows - Could Top 1000x"}));
 
-assert.equal(pair("미래에셋 '배당커버드콜 ETF' 개인 순매수 2조원 돌파",'미래에셋운용 TIGER 배당커버드콜액티브 ETF, 개인 자금 2.4조원 유입').length,1);
+assert.equal(pair("미래에셋 '배당커버드콜 ETF' 개인 순매수 2조원 돌파",'미래에셋운용 TIGER 배당커버드콜액티브 ETF, 개인 자금 2.4조원 유입').length,2);
 assert.equal(pair("한국투자신탁운용, 'ACE 일라이릴리밸류체인 ETF' 6개월 수익률 1위","한투운용, 'ACE 일라이릴리밸류체인' ETF 헬스케어 패시브 중 수익률 1위").length,1);
 assert.equal(pair('ACE 일라이릴리밸류체인 ETF 6개월 수익률 1위','ACE 일라이릴리밸류체인 ETF 3개월 수익률 1위').length,2);
 assert.equal(pair('ACE 일라이릴리밸류체인 ETF 6개월 수익률 1위','ACE 일라이릴리밸류체인 ETF 6개월 수익률 2위').length,2);
@@ -139,23 +141,23 @@ const topicMarketURL=url(fs.readFileSync('lib/market.ts','utf8').replaceAll('./i
 const topicsURL=url(fs.readFileSync('lib/flow-topics.ts','utf8').replaceAll('./fund-flow-announcements',flowAnnouncementURL).replaceAll('./announcement-events',announcementURL).replaceAll('./brief',briefURL).replaceAll('./bond-milestones',bondMilestonesURL).replaceAll('./overseas-events',overseasURL).replaceAll('./market',topicMarketURL).replaceAll('./ranking',rankURL).replaceAll('./insights',insightURL));
 const {compressFlowTopics}=await import(topicsURL);
 const topicEvents=groupStories([make(810,'Bitcoin ETFs lose $255m over 30 days despite BlackRock inflows','수급·성과').a,make(811,'U.S. Spot Bitcoin ETFs See $292 Million in 30-Day Net Outflows','수급·성과').a,make(812,'美 비트코인(BTC) 현물 ETF, 30일간 2억9200만달러 순유출','수급·성과').a,make(813,'Bitcoin ETF Inflows Return as IBIT Trading Volume Shrinks','수급·성과').a,make(814,'SEC approves Bitcoin ETF rules','제도·시장').a].map(a=>({...a,marketHint:'overseas'})));
-const topicDisplay=compressFlowTopics(topicEvents);assert.equal(topicDisplay.length,2);assert.equal(topicDisplay[0].others.length,3);assert.equal(topicDisplay[0].relatedKind,'coverage');assert.equal(topicDisplay[1].a.id,'814');
+const topicDisplay=compressFlowTopics(topicEvents);assert.equal(topicDisplay.length,4);assert(!topicDisplay.some(s=>s.relatedKind==='coverage'));assert(topicDisplay.some(s=>s.a.id==='814'));assert.equal(topicDisplay.filter(s=>[s.a,...s.others].some(a=>a.id==='811'||a.id==='812')).length,1);
 const retained=topicDisplay.flatMap(s=>[s.a,...s.others]).map(a=>a.id);assert.equal(retained.length,5);assert.equal(new Set(retained).size,5);
-console.log('PASS: bilingual flow grouping, Korean dollar units, rolling periods, reversal, exact dates, missing-horizon ambiguity, topic display preserves distinct values and regulatory news');
+console.log('PASS: bilingual flow grouping, Korean dollar units, rolling periods, reversal, exact dates, missing-horizon ambiguity, topic display separates different values, directions and regulatory news');
 
 const compressedPair=(x,y,category)=>compressFlowTopics([make(901,x,category),make(902,y,category)]);
-assert.equal(compressedPair('블랙록 미국채 ETF 신규 상장','블랙록 미국채 ETF 출시 안내','신규 상장').length,1);
+assert.equal(compressedPair('블랙록 미국채 ETF 신규 상장','블랙록 미국채 ETF 출시 안내','신규 상장').length,2,'a manager and broad asset class do not identify one product');
 assert.equal(compressedPair('VanEck cuts management fee for bond ETF (EMBX)','VanEck Reduces Management Fee for Emerging Markets Bond ETF (EMBX)','상품·전략').length,1);
-assert.equal(compressedPair('KODEX 미국S&P500 ETF 분배금 117원 지급','KODEX 미국S&P500 ETF 분배금 118원 지급','배당·분배').length,1);
-assert.equal(compressedPair('SOL 미국배당다우존스 ETF 수익률 1위','SOL 미국배당다우존스 ETF 수익률 26.36%','수급·성과').length,1);
-assert.equal(compressedPair('ACE 테슬라밸류체인 ETF 편입 구조 소개','ACE 테슬라밸류체인 ETF 운용 구조 해설','상품·전략').length,1);
-assert.equal(compressedPair('신한은행 퇴직연금 ETF 이벤트','신한은행 퇴직연금 ETF 매수하면 치킨 추첨','마케팅').length,1);
+assert.equal(compressedPair('KODEX 미국S&P500 ETF 분배금 117원 지급','KODEX 미국S&P500 ETF 분배금 118원 지급','배당·분배').length,2);
+assert.equal(compressedPair('SOL 미국배당다우존스 ETF 수익률 1위','SOL 미국배당다우존스 ETF 수익률 26.36%','수급·성과').length,2);
+assert.equal(compressedPair('ACE 테슬라밸류체인 ETF 편입 구조 소개','ACE 테슬라밸류체인 ETF 운용 구조 해설','상품·전략').length,2);
+assert.equal(compressedPair('신한은행 퇴직연금 ETF 이벤트','신한은행 퇴직연금 ETF 매수하면 치킨 추첨','마케팅').length,2);
 assert.equal(compressedPair('ACE 테슬라 ETF 출시','ACE 엔비디아 ETF 출시','신규 상장').length,2,'different named products stay separate');
 assert.equal(compressedPair('금융위 레버리지 ETF 규제 변경','금감원 레버리지 ETF 규제 강화','제도·시장').length,2,'high-priority policy reports remain visible');
 assert.equal(compressedPair('ACE 테슬라 ETF 청산','ACE 테슬라 ETF 거래정지','제도·시장').length,2);
 const selectedCoverage=compressedPair('SOL 미국배당다우존스 ETF 수익률 1위','SOL 미국배당다우존스 ETF 1년 수익률 26.36%','수급·성과');
-assert.equal(selectedCoverage[0].a.id,'902','prefer a specific amount and period');assert.equal(selectedCoverage[0].others.length,1);assert(!('topicEvents' in selectedCoverage[0]),'no nested collection of event cards');
-console.log('PASS: representative selection across launch, fees, payouts, performance, strategy and campaigns; product and risk guards; source links retained without folder cards');
+assert.equal(selectedCoverage.length,2,'a rank and a return cannot be assumed to be one announcement');assert.equal(selectedCoverage[0].others.length,0);assert(!('topicEvents' in selectedCoverage[0]),'no nested collection of event cards');
+console.log('PASS: one event resolver for launch/fees; distinct payouts, measurements, commentary and campaigns retained');
 assert.equal(pair('Bitcoin ETFs add $137M, pushing October back into the green','U.S. Bitcoin spot ETFs recorded $137.3M in net inflows on October 28').length,1,'flow action aliases join the same numeric event');
 
 const bondArticles=[
@@ -517,7 +519,8 @@ for(const title of [
 ]){assert.equal(releaseCategory(title),'배당·분배');assert(!releaseImportance({title}).reasons.includes('제도·투자 가능 범위'));}
 for(const title of ['금융위, ETF 분배금 비과세 제도 개정','ETF 분배금 과세 기준 변경','ETF 분배금 비과세 세법 개정'])assert.equal(releaseCategory(title),'제도·시장');
 const releaseEdition=JSON.parse(fs.readFileSync(process.env.NEWS_RELEASE_FIXTURE||'tests/fixtures/syndication-2026-11-27.json','utf8'));
-const expectedReleaseCounts=releaseEdition.expectedReleaseCounts||{payout:9,robot:25,special:11};
+// Multi-issue roundups remain separate from a single announcement.
+const expectedReleaseCounts={...(releaseEdition.expectedReleaseCounts||{payout:9,robot:25,special:11}),robot:25,special:10};
 const releaseFixture=releaseEdition.articles.map(a=>({...a,category:releaseCategory(a.title)}));
 const representativeIds={payout:'32ecf44fbe7071ac4b1dd9e5282c3e8e75a452245f6767f77f0832a42b839d8d',robot:'ce9f16e1f42f625e7fde40085c939019c5a3ef2e430e25389ad79cb2fec935ba',special:'2fcd8c9d0edd78308cd81f964bdadba4a3666cc92a443ed970a8de56d7839d37'};
 for(const input of [releaseFixture,[...releaseFixture].reverse(),[...releaseFixture].sort(compareImportance)]){
@@ -534,12 +537,11 @@ for(const input of [releaseFixture,[...releaseFixture].reverse(),[...releaseFixt
  // Filter after grouping: brand/category/search matches cannot destroy the
  // full edition's product identities or its verified representative.
  for(const query of [/비과세/,/5000/,/분배금 늘린다/]){
-  const ids=new Set(input.filter(a=>query.test(a.title)).map(a=>a.id));
+  const ids=new Set(input.filter(a=>query.test(a.title)&&!isRoundupTitle(a.title)).map(a=>a.id));
   const shown=groupStories(input).filter(s=>[s.a,...s.others].some(a=>ids.has(a.id)));
   assert.equal(shown.length,1,String(query));
  }
 }
-const {releaseEventKeys,isRoundupTitle}=await import(announcementURL);
 const payoutOriginal=releaseFixture.find(a=>a.id===representativeIds.payout);
 for(const title of [
  'KIWOOM 코스닥150커버드콜액티브 ETF 12월 분배율 2.52%',
@@ -642,3 +644,35 @@ for(const input of [cautionEdition,[...cautionEdition].reverse(),[...cautionEdit
  assert(!brief.some(s=>isRoundupTitle(s.a.title)),'general roundups must not repeat single-event cards in the brief');
 }
 console.log('PASS: all 13 three-index basket launch reports use one verified representative; general roundups remain outside the brief');
+
+// Regression coverage for the common resolver, beyond product-specific fixes.
+const identity=await import(identityURL);
+const generic=(id,title)=>({...make('common-'+id,title,'제도·시장').a,date:'2026-12-02',published:'2026-12-02T00:00:00Z'});
+const leverageNotices=[
+ generic(1,'금감원, 레버리지 ETF 원금손실 투자 주의 당부'),
+ generic(2,'금융감독원 “레버리지 ETF 높은 변동성 유의해야”'),
+ generic(3,'레버리지 ETF, 높은 수익률 맹신 금물…원금손실 주의'),
+];
+assert.equal(groupStories(leverageNotices).length,1,'common notices work for a strategy without a daily exception');
+assert.equal(groupStories([...leverageNotices,generic(4,'금융위, 레버리지 ETF 투자 위험 경고')]).length,3,'an anonymous notice cannot bridge competing institutions');
+const aliases=[generic(10,'한투운용 ACE 미래산업TOP10 ETF 신규 상장'),generic(11,'한국투자신탁운용, ACE 미래산업TOP10 ETF 첫선')];
+assert.equal(groupStories(aliases).length,1,'unknown products use common issuer/product/action evidence');
+assert.deepEqual(aliases.map(a=>a.title),['한투운용 ACE 미래산업TOP10 ETF 신규 상장','한국투자신탁운용, ACE 미래산업TOP10 ETF 첫선']);
+const tracking=[generic(20,'ACE 미래산업TOP10 ETF 신규 상장'),generic(21,'ACE 미래산업TOP10 ETF 첫선')];
+tracking[0].url='https://example.com/article?id=37&utm_source=rss#top';tracking[1].url='https://example.com/article?id=37&utm_source=search';
+assert.equal(groupStories(tracking).length,1);assert.equal(groupStories(tracking)[0].others.length,1,'both original source URLs are retained');
+assert.notEqual(identity.canonicalArticleUrl('https://example.com/article?id=37'),identity.canonicalArticleUrl('https://example.com/article?id=38'),'meaningful article IDs must survive URL normalization');
+const ambiguousReturns=[generic(30,'ACE 아주긴정밀산업미래성장테마TOP10 ETF 1개월 수익률 10%'),generic(31,'ACE 아주긴정밀산업미래성장테마TOP10 ETF 수익률 10%'),generic(32,'ACE 아주긴정밀산업미래성장테마TOP10 ETF 3개월 수익률 10%')];
+for(const input of [ambiguousReturns,[...ambiguousReturns].reverse(),[ambiguousReturns[1],ambiguousReturns[0],ambiguousReturns[2]]])assert.equal(groupStories(input).length,3,'a missing period cannot bridge two different return horizons');
+const signature=groups=>groups.map(s=>[s.a.id,...s.others.map(a=>a.id).sort()].join('|')).sort();
+for(const fixture of [cautionEdition,weekend,releaseFixture]){
+ const original=JSON.stringify(fixture);
+ const normal=signature(groupStories(fixture));
+ assert.deepEqual(signature(groupStories([...fixture].reverse())),normal,'complete memberships and representatives are independent of incoming order');
+ assert.deepEqual(signature(groupStories([...fixture].sort(compareImportance))),normal,'importance sort does not change membership');
+ assert.equal(JSON.stringify(fixture),original,'grouping must not rewrite stored articles or summaries');
+ const grouped=groupStories(fixture);
+ assert.deepEqual(signature(compressFlowTopics(grouped)),signature(grouped),'a second display pass cannot merge distinct events');
+ assert(grouped.filter(s=>s.others.length).every(s=>s.groupingReasons.length),'each merged event has inspectable matching reasons');
+}
+console.log('PASS: common multi-strategy warnings, institution ambiguity, new-product aliases, canonical URLs, missing-period bridges, sort-invariant membership/representatives, idempotence, source immutability and matching reasons');

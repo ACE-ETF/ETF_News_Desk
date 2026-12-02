@@ -53,7 +53,7 @@ export function fundFlowAnnouncementKeys(articles:Article[]):Map<string,string>{
    // Even an abbreviated brand-prefixed name must agree (e.g. 200타겟위클리).
    const partial=r.title.match(new RegExp(r.issuer+'([가-힣A-Z0-9%]+?)(?:,|ETF|중|$)'))?.[1];
    if(partial&&partial!=='커버드콜'&&!product.includes(partial))return false;
-   return r.titleMetrics.every(m=>m.currency==='KRW'&&(!m.period||m.period==='ytd'||m.kind==='aum')&&anchor.bodyMetrics.some(b=>b.kind===m.kind&&b.currency===m.currency&&(!m.period||m.kind==='aum'||b.period===m.period)&&(b.value===m.value||m.threshold&&b.value>=m.value&&b.value<m.value*1.1)));
+   return r.titleMetrics.every(m=>m.currency==='KRW'&&(!m.period||m.period==='ytd'||m.kind==='aum')&&anchor.bodyMetrics.some(b=>b.kind===m.kind&&b.currency===m.currency&&(!m.period||m.kind==='aum'||b.period===m.period)&&(b.value===m.value||(m.threshold||m.unit===1e12&&Number.isInteger(m.value/m.unit))&&b.value>=m.value&&b.value<m.value*1.1)));
   });
   const signatures=[...new Set(candidates.map(a=>{
    const flow=a.bodyMetrics.find(m=>m.kind==='inflow'&&m.period==='ytd')!;

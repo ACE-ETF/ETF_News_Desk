@@ -1,3 +1,4 @@
+import {managerIds,matchingArticle,withinEventHours,EVENT_HOURS} from './event-identity';
 import {sameOverseasEvent} from './overseas-events';
 import {sameStatementEvent} from './statement-events';
 import type {Article} from './news';
@@ -5,11 +6,10 @@ import type {Article} from './news';
 export function isRoutineStory(a:Pick<Article,'title'>){return /earn.{0,20}\$[\d,]+.{0,12}daily|Form\s+FWP\b|(?:Bitcoin|Ethereum|Solana|XRP).{0,15}(?:price|trades?|falls|struggles|reclaims).*ETFs?|CryptoQuant Founder.*(?:bullish|recovery)|could top \d+x|price (?:forecast|prediction)|presale|stock price,?\s*news,?\s*quote\s*(?:&|and)\s*history|options? chain|unsponsored brazilian deposit[ao]ry receipt|latest stock price, analysis|\bForm\s+\d+[A-Z-]*\b|if you invested|how much you would have made|prediction:|should (?:you invest|.{0,70}be on your investing radar)|is .{0,80}a strong ETF right now|what .{0,90}ETF.{0,20}(?:bought|sold):|\bETF\b.{0,30}(?:adds|sells) (?:NVIDIA|Apple|Amazon).{0,35}on Oct|\b\d+ (?:defensive sector )?ETFs? (?:a retiree|to (?:consider|protect)|can buy)|these \d+ ETFs? put it to work/i.test(a.title)}
 // Used for briefing diversity only; all original crypto articles remain available.
 export function isCryptoStory(a:Pick<Article,'title'>){return /bitcoin|ethereum|\bether\b|solana|\b(?:BTC|ETH|XRP|IBIT|FBTC|GBTC|ETHA|ETHE)\b|hyperliquid|zcash|dogecoin|litecoin|\b(?:HYPE|ZEC|DOGE|LTC)\b|crypto|blockchain|하이퍼리퀴드|지캐시|도지코인|라이트코인|비트코인|이더리움|솔라나|리플|가상자산|암호화폐/i.test(a.title)}
-const issuers:[RegExp,string][]=[[/BlackRock|iShares|블랙록/i,'blackrock'],[/Vanguard|뱅가드/i,'vanguard'],[/VanEck|반에크/i,'vaneck'],[/Fidelity|피델리티/i,'fidelity'],[/State Street|SPDR/i,'statestreet'],[/\bACE\b|한국투자/i,'ace'],[/\bTIGER\b|미래에셋/i,'tiger'],[/\bKODEX\b|삼성(?:자산)?운용/i,'kodex'],[/\bKIWOOM\b|키움(?:투자)?(?:자산)?운용/i,'kiwoom'],[/한화(?:자산)?운용|\bPLUS\s*[가-힣]/i,'plus']];
 const assets:[RegExp,string][]=[[/bitcoin|비트코인|\bBTC\b/i,'bitcoin'],[/ethereum|ether\b|이더리움|\bETH\b/i,'ethereum'],[/solana|솔라나/i,'solana'],[/hyperliquid|하이퍼리퀴드/i,'hyperliquid'],[/\bXRP\b|리플/i,'xrp'],[/zcash|\bZEC\b/i,'zcash']];
 const excluded=new Set('ETF ETFS US USA USD SEC NYSE NASDAQ ARCA CFTC AI AUM IPO ESG BTC ETH SOL XRP ZEC HBM ACE TIGER KODEX RISE PLUS HANARO KIWOOM TIMEFOLIO MSCI FTSE SPDR UCITS'.split(' '));
 function tickers(t:string){return [...new Set((t.match(/\b[A-Z]{2,5}\b/g)||[]).filter(x=>!excluded.has(x)))].sort()}
-function issuer(t:string){return issuers.filter(([r])=>r.test(t)).map(([,id])=>id).sort().join('+')}
+function issuer(t:string){return managerIds(t).join('+')}
 function asset(t:string){return assets.filter(([r])=>r.test(t)).map(([,id])=>id).sort().join('+')}
 function period(t:string){const month=t.match(/\b(January|February|March|April|May|June|July|August|September|October|November|December)\b/i)?.[1]?.toLowerCase();if(month)return 'month:'+month;if(/two.day|2.day|이틀|2일간/i.test(t))return '2day';if(/week|주간/i.test(t))return 'week';if(/month|월간/i.test(t))return 'month';if(/year|연간|올해/i.test(t))return 'year';return 'day'}
 function referenceDate(t:string){return t.match(/\b20\d{2}-\d{2}-\d{2}\b|\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2}(?:\s*[-–]\s*\d{1,2})?/i)?.[0]?.toLowerCase().replace(/\./g,'')||''}
@@ -49,7 +49,7 @@ function sameProductEvent(a:Article,b:Article){
  if(!x.product||!y.product||!x.event||x.event!==y.event)return undefined;
  if(crossDay&&(/하루|일간|당일|일일|첫\s*거래일/.test(a.title+b.title)||Math.abs(Date.parse(a.published)-Date.parse(b.published))>18*3600000||!x.value||x.value!==y.value||!x.horizon&&!y.horizon&&!(x.threshold&&y.threshold&&/최초|처음|첫/.test(a.title+b.title))))return undefined;
  if(x.horizon&&y.horizon&&x.horizon!==y.horizon||x.rank&&y.rank&&x.rank!==y.rank)return false;
- if(x.value&&y.value&&x.value!==y.value){const unit=Math.max(x.unit,y.unit);if(Number.isInteger(x.value/unit)&&Number.isInteger(y.value/unit))return false;const ratio=Math.max(x.value,y.value)/Math.min(x.value,y.value);if(!(x.threshold||y.threshold)||ratio>1.25)return false}
+ if(x.value&&y.value&&x.value!==y.value)return false;
  return true;
 }
 // A record headline may omit the amount. Attach it only when nearby reports for
@@ -64,10 +64,12 @@ export function canJoinRecordMilestone(a:Article,b:Article,articles:Article[]):b
 }
 function pensionDisclosure(t:string){return /퇴직연금/.test(t)&&/ETF/.test(t)&&/위험등급|투자한도|100%/.test(t)&&/보장|표시|표기/.test(t)}
 export function canGroupStories(a:Article,b:Article){
+ a=matchingArticle(a);b=matchingArticle(b);
  const t=a.title,u=b.title,ia=issuer(t),ib=issuer(u),aa=asset(t),ab=asset(u),ta=tickers(t),tb=tickers(u);
  
  const ra=referenceDate(t),rb=referenceDate(u);
- const gap=Math.abs(Date.parse(a.published)-Date.parse(b.published));if(gap>36*3600000)return false;
+ if(a.date!==b.date&&/하루|일간|당일|일일|전일|어제|daily|yesterday/i.test(t+' '+u)&&!ra&&!rb)return false;
+ if(!withinEventHours(a,b,EVENT_HOURS.title))return false;
  const overseasMatch=sameOverseasEvent(a,b);if(overseasMatch!==undefined)return overseasMatch;
  if(ra&&rb&&ra!==rb)return false;
  if(ia&&ib&&ia!==ib||aa&&ab&&aa!==ab||ta.length&&tb.length&&ta.join('+')!==tb.join('+'))return false;
@@ -80,8 +82,8 @@ export function canGroupStories(a:Article,b:Article){
  // Different event periods, flow amounts/directions and launch identities must stay separate.
  if(ka&&kb&&ka!==kb)return false;
  const norm=(s:string)=>s.replace(/[\s\p{P}\p{S}]/gu,'').toLowerCase();const n=norm(t),m=norm(u);
- if(n===m)return a.date===b.date||!!ra&&ra===rb;
- if(a.date!==b.date||n.length<14||m.length<14)return false;
+ if(n===m)return a.date===b.date||!!ra&&ra===rb||withinEventHours(a,b,EVENT_HOURS.product);
+ if(!withinEventHours(a,b,EVENT_HOURS.product)||n.length<14||m.length<14)return false;
  const grams=(s:string)=>new Set(Array.from({length:s.length-2},(_,i)=>s.slice(i,i+3)));const x=grams(n),y=grams(m);
  return [...x].filter(g=>y.has(g)).length/Math.max(x.size,y.size)>.83;
 }

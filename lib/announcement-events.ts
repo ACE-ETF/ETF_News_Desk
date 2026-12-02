@@ -1,3 +1,4 @@
+import {investorNoticeKeys} from './event-identity';
 import type {Article} from './news';
 
 const issuers:[RegExp,string][]=[[/미래에셋(?:자산)?운용|미래운용|미래에셋(?=[\s'‘“′,，])|TIGER/i,'TIGER'],[/우리(?:자산)?운용|\bWON\b/i,'WON'],[/KB(?:자산)?운용|RISE/i,'RISE'],[/한국투자(?:신탁)?운용|한투운용|\bACE\b/i,'ACE'],[/삼성(?:자산)?운용|KODEX/i,'KODEX'],[/신한(?:자산)?운용|\bSOL\b/i,'SOL'],[/한화(?:자산)?운용|\bPLUS\s*[가-힣]/i,'PLUS'],[/키움(?:투자)?(?:자산)?운용|키움(?=\s|[,，])|KIWOOM/i,'KIWOOM']];
@@ -224,7 +225,9 @@ export function releaseEventKeys(articles:Article[],claimed:Map<string,string>=n
   const verified=peers.filter(p=>p.body);
   const pool=verified.length?verified:peers;
   const step=Math.min(...pool.map(p=>p.value.step));
-  const anchors=pool.filter(p=>p.value.step===step&&r.value.value<=p.value.value&&p.value.value<r.value.value+r.value.step);
+  const precise=peers.filter(p=>p.value.step===step);
+  const corroborated=new Set(precise.map(p=>p.a.source)).size>=2&&new Set(precise.map(p=>p.value.value)).size===1;
+  const anchors=pool.filter(p=>p.value.step===step&&(verified.length||corroborated?r.value.value<=p.value.value&&p.value.value<r.value.value+r.value.step:r.value.value===p.value.value));
   const values=[...new Set(anchors.map(p=>p.value.value))];
   if(values.length===1)keys.set(r.a.id,['release-flow',r.product,peers.map(p=>p.a.date).sort()[0],r.direction,r.value.currency,r.horizon||periods[0]||'unspecified',values[0]].join(':'));
  }
@@ -265,36 +268,13 @@ export function releaseEventKeys(articles:Article[],claimed:Map<string,string>=n
 export function bulletinEventKeys(articles:Article[]):Map<string,string>{
  const keys=new Map<string,string>();
  const rows=articles.map(a=>({a,t:compact(a.title)}));
- // Investor notices are one event even when each publisher quotes a different
- // risk. Match institution + investment strategy + notice type before lexical
- // similarity; enforcement, new rules and editorial analysis remain separate.
- const institutions:[RegExp,string][]=[[/금감원|금융감독원/,'fss'],[/금융위(?:원회)?/,'fsc'],[/한국거래소/,'krx']];
- const cautions=rows.flatMap(r=>{
-  if(!/ETF|상장지수펀드/.test(r.t)||!/커버드콜|COVERED.?CALL/.test(r.t))return [];
-  if(/칼럼|기고|오피니언|기자수첩|인터뷰|사설|비교|반박|해명|후속|정정|취소|철회|제재|과징금|조사|검사|적발|규제|개정|법안|의무화|거래정지|상장폐지|청산|판매중단|분배금중단/.test(r.t))return [];
-  const agencies=institutions.filter(([re])=>re.test(r.t)).map(([,name])=>name);
-  if(agencies.length>1)return [];
-  const warning=/주의|유의|경고|금물|현혹|맹신|손실|위험|확정수익|수익보장|분배금.*원금|원금.*분배금/.test(r.t);
-  if(!warning)return [];
-  // A distinctly named fund is a product event, not a strategy-wide notice.
-  if(/(?:ACE|TIGER|KODEX|RISE|SOL|PLUS|HANARO|KIWOOM|TIMEFOLIO)[가-힣0-9]|\([A-Z]{2,5}\)/.test(r.t))return [];
-  const explicit=r.t.match(/(?:(\d{1,2})월)?(\d{1,2})일(?:발표|안내|배포)/);
-  const noticeDate=explicit?r.a.date.slice(0,4)+'-'+(explicit[1]||r.a.date.slice(5,7)).padStart(2,'0')+'-'+explicit[2].padStart(2,'0'):r.a.date;
-  return [{...r,agency:agencies[0]||'',noticeDate}];
- });
- for(const r of cautions){
-  const peers=cautions.filter(p=>p.noticeDate===r.noticeDate&&near(r.a,p.a)&&p.agency);
-  const agencies=[...new Set(peers.map(p=>p.agency))];
-  // An omitted institution may inherit only an unambiguous nearby notice.
-  const agency=r.agency||(agencies.length===1?agencies[0]:'');
-  if(agency)keys.set(r.a.id,['bulletin','investor-caution',agency,'covered-call',r.noticeDate].join(':'));
- }
+ for(const [id,key] of investorNoticeKeys(articles))keys.set(id,key);
  const assign=(r:typeof rows[number],family:string,detail:string,peers:typeof rows)=>{
   const dates=peers.filter(p=>Math.abs(Date.parse(p.a.published)-Date.parse(r.a.published))<=72*3600000).map(p=>p.a.date).sort();
   if(dates.length)keys.set(r.a.id,['bulletin',family,dates[0],detail].join(':'));
  };
  const sanctions=rows.filter(r=>/스페이스X|SPACEX/.test(r.t)&&/ETF/.test(r.t)&&/광고|홍보|ADVERTIS/.test(r.t)
-  &&/금감원|REGULATOR/.test(r.t)&&/한투운용|한국투자신탁운용|KOREAINVESTMENTMANAGEMENT/.test(r.t)
+  &&/금감원|금융감독원|REGULATOR/.test(r.t)&&/한투운용|한국투자신탁운용|KOREAINVESTMENTMANAGEMENT/.test(r.t)
   &&/제재.*(?:착수|절차)|SANCTIONPROCEEDINGS/.test(r.t)
   &&!/확정|의결|결정|취소|철회|과징금|중징계|철퇴|인터뷰|삐딱경제/.test(r.t));
  for(const r of sanctions)assign(r,'supervision','kim-spacex-advertising-proceedings',sanctions);
