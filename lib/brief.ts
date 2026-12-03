@@ -1,3 +1,4 @@
+import {serviceEventKeys,isEtfServiceReport} from './service-events';
 import {matchingArticle,canonicalArticleUrl,commonProductDecision,differentPolicyActions,withinEventHours,EVENT_HOURS} from './event-identity';
 import {launchEventKeys} from './launch-events';
 import {announcementEventKeys,releaseEventKeys,bulletinEventKeys,isRoundupTitle} from './announcement-events';
@@ -144,6 +145,7 @@ export function groupStories(input:Article[],enabled=true):Story[]{
  const launchKeys=launchEventKeys(articles);
  const flowAnnouncementKeys=fundFlowAnnouncementKeys(articles);
  const announcementKeys=new Map([...announcementEventKeys(articles),...releaseEventKeys(articles,flowAnnouncementKeys),...bulletinEventKeys(articles)]);
+ const serviceKeys=serviceEventKeys(articles);
  const performanceKeys=performanceEventKeys(articles);
  const distributionKeys=distributionEventKeys(articles);
  const bondKeys=bondMilestoneKeys(articles);
@@ -171,6 +173,11 @@ export function groupStories(input:Article[],enabled=true):Story[]{
    if(a.id===b.id||urls.get(a.id)===urls.get(b.id))return yes('same-url');
    if(differentPolicyActions(a,b))return no('different-policy-actions');
    if(isRoundupTitle(a.title)!==isRoundupTitle(b.title))return no('roundup-versus-single-event');
+   const serviceA=serviceKeys.get(a.id),serviceB=serviceKeys.get(b.id);
+   if((serviceA||serviceB)&&isEtfServiceReport(a)&&isEtfServiceReport(b)){
+    if(!serviceA||!serviceB)return no('unresolved-service');
+    return serviceA===serviceB&&withinEventHours(a,b,EVENT_HOURS.product)?yes('service'):no('different-services');
+   }
    const firstA=isFirstDayFlowReport(a),firstB=isFirstDayFlowReport(b);
    if(firstA||firstB){
     const fa=flowAnnouncementKeys.get(a.id),fb=flowAnnouncementKeys.get(b.id);
@@ -186,7 +193,7 @@ export function groupStories(input:Article[],enabled=true):Story[]{
     return productA===productB?yes('product-announcement'):no('different-product-announcements');
    }
    for(const [rule,keys,hours] of [
-    ['announcement',announcementKeys,EVENT_HOURS.launch],['launch',launchKeys,EVENT_HOURS.launch],
+    ['service',serviceKeys,EVENT_HOURS.product],['announcement',announcementKeys,EVENT_HOURS.launch],['launch',launchKeys,EVENT_HOURS.launch],
     ['verified-flow',flowAnnouncementKeys,EVENT_HOURS.product],['performance',performanceKeys,EVENT_HOURS.product],
    ] as [string,Map<string,string>,number][]){
     const x=keys.get(a.id),y=keys.get(b.id);
@@ -218,7 +225,7 @@ export function groupStories(input:Article[],enabled=true):Story[]{
  };
  // Membership is computed in a stable evidence order, independently of the UI's
  // importance/time sort. Compare every member, not the mutable display headline.
- const specificity=(a:Article)=>[announcementKeys,launchKeys,flowAnnouncementKeys,performanceKeys,distributionKeys,bondKeys].filter(k=>k.has(a.id)).length*1000
+ const specificity=(a:Article)=>[serviceKeys,announcementKeys,launchKeys,flowAnnouncementKeys,performanceKeys,distributionKeys,bondKeys].filter(k=>k.has(a.id)).length*1000
   +(a.summaryKind==='summary'?100:0)+(a.title.match(/\d+(?:[,.]\d+)*\s*(?:조|억|원|%|개월|년)/g)?.length||0)*10;
  const ordered=[...articles].sort((a,b)=>specificity(b)-specificity(a)||compareRepresentative(originals.get(a.id)!,originals.get(b.id)!));
  // A vague report can resemble two explicitly different events. Decide that

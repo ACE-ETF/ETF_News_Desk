@@ -1,12 +1,13 @@
 import fs from 'node:fs';import {stripTypeScriptTypes} from 'node:module';import assert from 'node:assert/strict';
 const url=s=>'data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(s,{mode:'transform'})).toString('base64');
+const serviceURL=url(fs.readFileSync('lib/service-events.ts','utf8'));
 const identityURL=url(fs.readFileSync('lib/event-identity.ts','utf8'));
 const bondMilestonesURL=url(fs.readFileSync('lib/bond-milestones.ts','utf8'));
 const insightURL=url(fs.readFileSync('lib/insights.ts','utf8'));const holidayURL=url(fs.readFileSync('lib/holidays.ts','utf8'));const classifyURL=url(fs.readFileSync('lib/classify.ts','utf8').replaceAll('./holidays',holidayURL));const rankURL=url(fs.readFileSync('lib/ranking.ts','utf8').replaceAll('./classify',classifyURL).replaceAll('./insights',insightURL));const {compareImportance}=await import(rankURL);const distributionURL=url(fs.readFileSync('lib/distribution-events.ts','utf8'));const overseasURL=url(fs.readFileSync('lib/overseas-events.ts','utf8'));const statementURL=url(fs.readFileSync('lib/statement-events.ts','utf8'));const eventsURL=url(fs.readFileSync('lib/story-events.ts','utf8').replaceAll('./event-identity',identityURL).replaceAll('./statement-events',statementURL).replaceAll('./overseas-events',overseasURL));const flowAnnouncementURL=url(fs.readFileSync('lib/fund-flow-announcements.ts','utf8').replaceAll('./event-identity',identityURL));
 const launchURL=url(fs.readFileSync('lib/launch-events.ts','utf8'));
 const announcementURL=url(fs.readFileSync('lib/announcement-events.ts','utf8').replaceAll('./event-identity',identityURL));
 const {releaseEventKeys,isRoundupTitle}=await import(announcementURL);
-const briefURL=url(fs.readFileSync('lib/brief.ts','utf8').replaceAll('./event-identity',identityURL).replaceAll('./announcement-events',announcementURL).replaceAll('./launch-events',launchURL).replaceAll('./fund-flow-announcements',flowAnnouncementURL).replaceAll('./bond-milestones',bondMilestonesURL).replaceAll('./insights',insightURL).replaceAll('./ranking',rankURL).replaceAll('./overseas-events',overseasURL).replaceAll('./story-events',eventsURL).replaceAll('./distribution-events',distributionURL));const {briefStories,groupStories}=await import(briefURL);
+const briefURL=url(fs.readFileSync('lib/brief.ts','utf8').replaceAll('./service-events',serviceURL).replaceAll('./event-identity',identityURL).replaceAll('./announcement-events',announcementURL).replaceAll('./launch-events',launchURL).replaceAll('./fund-flow-announcements',flowAnnouncementURL).replaceAll('./bond-milestones',bondMilestonesURL).replaceAll('./insights',insightURL).replaceAll('./ranking',rankURL).replaceAll('./overseas-events',overseasURL).replaceAll('./story-events',eventsURL).replaceAll('./distribution-events',distributionURL));const {briefStories,groupStories}=await import(briefURL);
 const make=(i,title,category)=>({a:{id:String(i),title,category,published:'2026-10-29T00:00:00Z',source:'검증',url:'https://example.com/'+i,brands:[],date:'2026-10-29'},others:[]});
 const stories=[...Array.from({length:12},(_,i)=>make(i,'ETF 순자산 '+(i+1)+'조원 돌파','수급·성과')),...Array.from({length:5},(_,i)=>make(20+i,'운용사 '+i+' ETF 총보수 인하','상품·전략')),make(30,'ETF 특별배당 지급','배당·분배'),make(31,'ETF 신규 상장','신규 상장'),make(32,'ETF 거래정지 안내','제도·시장'),make(33,'ETF 분배금 지급 안내','배당·분배'),make(34,'ETF 경품 이벤트','마케팅')].sort((a,b)=>compareImportance(a.a,b.a));
 const selected=briefStories(stories);assert.equal(selected.length,10);assert(selected.some(s=>s.a.category==='제도·시장'));assert(selected.filter(s=>s.a.category==='수급·성과').length<=4);assert(!selected.some(s=>['33','34'].includes(s.a.id)));assert.equal(stories.length,22);
@@ -137,7 +138,7 @@ assert.equal(pair('Bitcoin ETFs reversed outflows with $286M inflo...','Bitcoin 
 assert.equal(pair('Bitcoin ETF inflows on October 28 hit $137.3M','비트코인 현물 ETF, 10월 29일 1억3730만달러 순유입').length,2,'explicit reference dates differ');
 const ambiguousFlow=[make(801,'Bitcoin ETFs attract $286M','수급·성과').a,make(802,'Bitcoin ETFs see $286M daily inflows','수급·성과').a,make(803,'Bitcoin ETFs see $286M inflows over two days','수급·성과').a];
 assert.equal(groupStories(ambiguousFlow).length,3,'unknown horizon cannot bridge daily and two-day totals');
-const topicMarketURL=url(fs.readFileSync('lib/market.ts','utf8').replaceAll('./insights',insightURL));
+const topicMarketURL=url(fs.readFileSync('lib/market.ts','utf8').replaceAll('./service-events',serviceURL).replaceAll('./insights',insightURL));
 const topicsURL=url(fs.readFileSync('lib/flow-topics.ts','utf8').replaceAll('./fund-flow-announcements',flowAnnouncementURL).replaceAll('./announcement-events',announcementURL).replaceAll('./brief',briefURL).replaceAll('./bond-milestones',bondMilestonesURL).replaceAll('./overseas-events',overseasURL).replaceAll('./market',topicMarketURL).replaceAll('./ranking',rankURL).replaceAll('./insights',insightURL));
 const {compressFlowTopics}=await import(topicsURL);
 const topicEvents=groupStories([make(810,'Bitcoin ETFs lose $255m over 30 days despite BlackRock inflows','수급·성과').a,make(811,'U.S. Spot Bitcoin ETFs See $292 Million in 30-Day Net Outflows','수급·성과').a,make(812,'美 비트코인(BTC) 현물 ETF, 30일간 2억9200만달러 순유출','수급·성과').a,make(813,'Bitcoin ETF Inflows Return as IBIT Trading Volume Shrinks','수급·성과').a,make(814,'SEC approves Bitcoin ETF rules','제도·시장').a].map(a=>({...a,marketHint:'overseas'})));
@@ -718,3 +719,51 @@ const newProduct=[
 assert.equal(groupStories(newProduct).length,1,'product catalogue resolution also works for another manager and a previously unknown product');
 assert.deepEqual(signature(groupStories([...firstDayEdition].reverse())),signature(groupStories(firstDayEdition)));
 console.log('PASS: December 3 full edition: 8 first-day flow aliases use one card; exact amounts, investors, metrics, currencies, periods, launches, campaigns and competing-product ambiguity stay separate');
+
+// Service announcements use operator/venue/audience/service evidence even when
+// no individual fund is named. Replay the whole edition, not a title shortlist.
+const serviceEdition=JSON.parse(fs.readFileSync('tests/fixtures/syndication-2026-12-03.json','utf8')).articles;
+const serviceReports=serviceEdition.filter(a=>/미래에셋/.test(a.title)&&/영국|런던|英/.test(a.title)&&!/신한/.test(a.title));
+assert.equal(serviceReports.length,49);
+const serviceIds=new Set(serviceReports.map(a=>a.id));
+const {marketScope:serviceMarketScope,storyMarketScope:serviceStoryScope,marketGroupMatches:serviceMarketMatches}=await import(topicMarketURL);
+for(const input of [serviceEdition,[...serviceEdition].reverse(),[...serviceEdition].sort(compareImportance)]){
+ const grouped=groupStories(input),matches=grouped.filter(s=>[s.a,...s.others].some(a=>serviceIds.has(a.id)));
+ assert.equal(matches.length,1,'49 UK retail ETF market-making reports must use one card');
+ assert.equal(matches[0].others.length,48);
+ assert.equal(matches[0].a.summaryKind,'summary');
+ assert(matches[0].groupingReasons.includes('service'));
+ assert.equal(serviceStoryScope(matches[0]),'overseas');
+ assert(serviceMarketMatches(matches[0],'overseas'));assert(!serviceMarketMatches(matches[0],'domestic'));
+ assert(matches[0].others.every(a=>serviceMarketScope(a)==='overseas'));
+ assert.deepEqual(new Set(grouped.flatMap(s=>[s.a,...s.others]).map(a=>a.url)),new Set(input.map(a=>a.url)));
+ assert(grouped.some(s=>/신한은/.test(s.a.title)),'the multi-operator roundup remains available separately');
+}
+const serviceAnchor=serviceReports.find(a=>a.summaryKind==='summary');
+for(const [i,title] of [
+ '삼성증권 런던법인, 영국 개인투자자 ETF 시장에 유동성 공급 개시',
+ '미래에셋증권 뉴욕법인, 미국 개인투자자 ETF 시장에 유동성 공급 개시',
+ '미래에셋증권 런던법인, 영국 기관투자자 ETF 시장에 유동성 공급 개시',
+ '미래에셋증권 런던법인, 영국 개인투자자 ETF 유동성 공급 중단',
+ '미래에셋증권 런던법인, 영국 개인투자자 ETF 유동성 공급 재개',
+ '미래에셋증권 런던법인, 영국 개인투자자 ETF 유동성 공급 추진',
+ '미래에셋증권 런던법인 MAPS UK, 영국 개인 ETF 시장조성…Fidessa RSP 네트워크 합류',
+ '미래에셋증권 런던법인 ROCK UK, 영국 개인 ETF 시장조성…Iress RSP 네트워크 합류',
+].entries()){
+ const other={...serviceAnchor,id:'service-negative-'+i,url:'https://example.com/service-negative/'+i,title,summary:undefined,summaryKind:undefined};
+ assert.equal(groupStories([serviceAnchor,other]).length,2,title);
+}
+const unknownVenue={...serviceAnchor,id:'service-unknown-venue',url:'https://example.com/service-unknown-venue',title:'미래에셋증권 해외법인, 현지 리테일 ETF 시장 유동성 공급 개시',summary:undefined,summaryKind:undefined};
+assert.equal(groupStories([serviceAnchor,unknownVenue]).length,1,'an omitted venue can inherit one unambiguous service event');
+const anotherVenue={...unknownVenue,id:'service-us',url:'https://example.com/service-us',title:'미래에셋증권 미국 자회사, 미국 개인투자자 ETF 시장에 유동성 공급 개시'};
+assert.equal(groupStories([serviceAnchor,anotherVenue,unknownVenue]).length,3,'a generic foreign operation cannot bridge UK and US services');
+assert.deepEqual(signature(groupStories(serviceEdition)),signature(groupStories([...serviceEdition].reverse())));
+console.log('PASS: 49 UK retail ETF service reports use one overseas card; source links, operator/venue/audience/network/entity/date/action distinctions and ambiguous venue guards retained');
+const midnightService={...serviceAnchor,id:'service-midnight',url:'https://example.com/service-midnight',date:'2026-12-03',published:'2026-12-02T16:00:00Z',summary:undefined,summaryKind:undefined,title:'미래에셋증권 런던법인, 영국 리테일 ETF 유동성 공급 개시'};
+assert.equal(groupStories([serviceAnchor,midnightService]).length,1,'elapsed time permits a midnight reprint of the same service announcement');
+const explicitServiceDay=(day,id)=>({...serviceAnchor,id,url:'https://example.com/'+id,summary:undefined,summaryKind:undefined,title:'미래에셋증권 런던법인, 영국 리테일 ETF 시장 유동성 공급…12월 '+day+'일 개시'});
+assert.equal(groupStories([explicitServiceDay(1,'service-day-1'),explicitServiceDay(2,'service-day-2')]).length,2,'conflicting explicit service dates remain separate');
+const competitorBranch={...serviceAnchor,id:'service-second-branch',url:'https://example.com/service-second-branch',summary:undefined,summaryKind:undefined,title:'미래에셋증권 런던법인 ROCK UK, 영국 개인 ETF 시장조성…Iress RSP 네트워크 합류'};
+assert.equal(groupStories([serviceAnchor,competitorBranch,unknownVenue]).length,3,'an unnamed subsidiary cannot bridge two explicitly different legal entities');
+const serviceAssetManager={...serviceAnchor,id:'service-other-entity-type',url:'https://example.com/service-other-entity-type',summary:undefined,summaryKind:undefined,title:'미래에셋운용, 영국 리테일 ETF 시장 유동성 공급 개시'};
+assert.equal(groupStories([serviceAnchor,serviceAssetManager]).length,2,'an asset manager cannot inherit a same-group securities company service announcement');

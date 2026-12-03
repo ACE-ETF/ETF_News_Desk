@@ -206,7 +206,9 @@ jobs:
           node-version: '22'
       - name: Verify product announcement grouping and representative selection
         working-directory: source
-        run: node tests/brief.mjs
+        run: |
+          node tests/brief.mjs
+          node tests/market.mjs
       - name: Install frontend dependencies
         working-directory: source
         run: npm install --prefix pages --ignore-scripts --no-audit --no-fund

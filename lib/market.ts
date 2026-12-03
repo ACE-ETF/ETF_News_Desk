@@ -1,3 +1,4 @@
+import {foreignEtfServiceScope} from './service-events';
 import {insightKind} from './insights';
 import type {Article} from './news';
 export type MarketScope='domestic'|'overseas'|'mixed'|'unknown';
@@ -23,6 +24,8 @@ export function marketScope(article:Pick<Article,'title'|'summary'|'summaryKind'
  if(domesticFund&&overseasFund)return 'mixed';
  if(domesticFund)return 'domestic';
  if(overseasFund)return 'overseas';
+ const foreignService=foreignEtfServiceScope(text);
+ if(foreignService)return foreignService;
  const domesticIssuer=/(?:삼성|미래에셋|한국투자(?:신탁)?|한투|한화|키움|신한|KB|케이비|NH아문디|엔에이치아문디|하나|우리|브이아이|타임폴리오|유리|현대|대신|BNK|비엔케이|IBK|아이비케이|흥국|마이다스|트러스톤|신영|다올|에셋플러스)\s*(?:자산운용|운용)/.test(text);
  const domesticBroker=/(?:키움|삼성|미래에셋|한국투자|한투|신한(?:투자)?|KB|케이비|NH투자|엔에이치투자|하나|우리투자|대신|한화투자|유안타|유진투자|현대차|교보|DB|아이엠)\s*(?:증권|證)|영웅문S?/.test(text);
  const domesticPolicy=/금감원|금융감독원|금융위원회|금융위|금융투자협회|금투협|증권업계|교육세|은행\s*신탁|퇴직연금|국민연금|국정감사|국감|대통령실|청와대|(?:이재명|李)\s*대통령|삼전·닉스|공수처|권익위/.test(text)||/ETF.*(?:거래소.*(?:인력|보강)|상관계수\s*미달\s*공시)|증권사.*(?:현금|거래액)\s*이벤트|(?:현금|거래액)\s*이벤트.*(?:제동|금지|증권사)/.test(text);

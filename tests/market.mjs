@@ -1,6 +1,7 @@
-import ts from 'typescript';import fs from 'node:fs';import assert from 'node:assert/strict';
-const insightJS=ts.transpileModule(fs.readFileSync('lib/insights.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext}}).outputText;const insightURL='data:text/javascript;base64,'+Buffer.from(insightJS).toString('base64');
-const js=ts.transpileModule(fs.readFileSync('lib/market.ts','utf8').replaceAll('./insights',insightURL),{compilerOptions:{module:ts.ModuleKind.ESNext}}).outputText;
+import {stripTypeScriptTypes} from 'node:module';import fs from 'node:fs';import assert from 'node:assert/strict';
+const insightJS=stripTypeScriptTypes(fs.readFileSync('lib/insights.ts','utf8'),{mode:'transform'});const insightURL='data:text/javascript;base64,'+Buffer.from(insightJS).toString('base64');
+const serviceURL='data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(fs.readFileSync('lib/service-events.ts','utf8'),{mode:'transform'})).toString('base64');
+const js=stripTypeScriptTypes(fs.readFileSync('lib/market.ts','utf8').replaceAll('./service-events',serviceURL).replaceAll('./insights',insightURL),{mode:'transform'});
 const {marketScope,inMarketView,isSharedInsight,marketOrder,marketGroupMatches}=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
 const check=(title,expected,summary)=>assert.equal(marketScope({title,summary}),expected,title);
 check('ACE 미국S&P500 ETF 신규 상장','domestic');
@@ -21,7 +22,7 @@ assert.equal(marketScope({title:'Vanguard launches a new bond ETF',marketHint:'o
 assert.equal(marketScope({title:'New ETF attracts assets',marketHint:'overseas'}),'overseas');
 assert.equal(marketScope({title:'KODEX 미국S&P500 ETF',marketHint:'overseas'}),'domestic');
 
-const keywordJS=ts.transpileModule(fs.readFileSync('lib/keywords.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext}}).outputText;
+const keywordJS=stripTypeScriptTypes(fs.readFileSync('lib/keywords.ts','utf8'),{mode:'transform'});
 const {isAceStory}=await import('data:text/javascript;base64,'+Buffer.from(keywordJS).toString('base64'));
 assert(isAceStory({title:'ACE 미국S&P500 ETF 출시',brands:[]}));
 assert(isAceStory({title:'한국투자신탁운용, ETF 신규 상장',brands:[]}));
@@ -75,7 +76,7 @@ console.log('PASS: determine market from the whole event group, retaining unclas
 
 assert(isAceStory({title:'일반 ETF의 운용 구조 논란',summary:'ACE 테슬라밸류체인액티브의 편입 구조를 다룬 보도.',summaryKind:'summary'}));
 assert(!isAceStory({title:'General ETF news',summary:'ACE ETF 관련 기사',summaryKind:'title_translation'}));
-const brandsJS=ts.transpileModule(fs.readFileSync('lib/verified-brands.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
+const brandsJS=stripTypeScriptTypes(fs.readFileSync('lib/verified-brands.ts','utf8'),{mode:'transform'});
 const {articleBrands}=await import('data:text/javascript;base64,'+Buffer.from(brandsJS).toString('base64'));
 assert.deepEqual(articleBrands({id:'test',title:'일반 ETF의 운용 구조 논란',brands:[],summary:'ACE 상품 편입에 관한 확인된 요약',summaryKind:'summary'}),['ACE']);
 assert.deepEqual(articleBrands({id:'test',title:'General ETF news',brands:[],summary:'ACE ETF 관련 기사',summaryKind:'title_translation'}),[]);
@@ -100,3 +101,16 @@ for(const title of ['상관계수 미달 공시 급증세… 액티브 ETF에 93
 assert(isSharedInsight({title:'롤러코스피에 개미들 불안불안… 방어주·파킹 ETF 주목'}));
 assert(!isSharedInsight({title:'새로운 액티브 ETF 상품 안내'}));
 console.log('PASS: domestic ETF supervision/cost/listing evidence and venue-neutral defensive strategy');
+
+for(const title of [
+ '미래에셋증권, 英 런던법인 영국 리테일 ETF 유동성 공급 개시',
+ '미래에셋증권 런던법인 자회사, 영국 개인투자자 ETF 시장에 유동성 공급',
+ '미래에셋증권, 영국 ETF 거래망 진출…개인투자자에 실시간 호가 제공',
+ '미래에셋 런던 자회사, 영국 리테일 ETF 시장조성자 합류',
+ '삼성증권 미국법인, 미국 개인투자자 ETF 유동성 공급 개시',
+ '미래에셋증권 해외법인, 현지 리테일 ETF 시장에 유동성 공급',
+])check(title,'overseas');
+check('미래에셋증권, 국내 상장 ACE 영국주식 ETF 유동성 공급','domestic');
+check('미래에셋증권, 국내 ETF와 영국 리테일 ETF 시장에 유동성 공급','mixed');
+check('키움증권, 국내 ETF 스마트 검색 서비스 개시','domestic');
+console.log('PASS: foreign ETF service venues override Korean broker nationality; domestic-listed funds and mixed operations remain distinct');
