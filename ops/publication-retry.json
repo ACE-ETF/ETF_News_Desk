@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "windowEnd": "2026-12-03T22:40:00.000Z",
+  "windowEnd": "2026-12-06T22:40:00.000Z",
   "mode": "stored-release",
-  "requestedAt": "2026-12-03T22:40:39.016Z",
+  "requestedAt": "2026-12-06T22:42:25.806Z",
   "attempt": 1,
   "origin": "cloud-publication-watchdog"
 }
