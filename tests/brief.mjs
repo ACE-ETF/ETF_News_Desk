@@ -767,3 +767,71 @@ const competitorBranch={...serviceAnchor,id:'service-second-branch',url:'https:/
 assert.equal(groupStories([serviceAnchor,competitorBranch,unknownVenue]).length,3,'an unnamed subsidiary cannot bridge two explicitly different legal entities');
 const serviceAssetManager={...serviceAnchor,id:'service-other-entity-type',url:'https://example.com/service-other-entity-type',summary:undefined,summaryKind:undefined,title:'미래에셋운용, 영국 리테일 ETF 시장 유동성 공급 개시'};
 assert.equal(groupStories([serviceAnchor,serviceAssetManager]).length,2,'an asset manager cannot inherit a same-group securities company service announcement');
+
+
+// December 7: repeated syndication must become two events even when aliases,
+// summaries and the most informative report arrive after the first headlines.
+const repeatedMilestones=[
+ "한투운용, 美대표지수 ETF 2종 합산 개인 순매수 '1조원' 돌파",
+ "미래 'TIGER 머니마켓액티브 ETF' 순자산 4조 돌파…석 달새 1조↑",
+ "변동장에 몰리는 대기자금…미래에셋운용 'TIGER 머니마켓 ETF' 순자산 4조원 돌파",
+ '한투운용, ACE 미국 대표지수 ETF 2종 개인 순매수 1조 원 돌파',
+ '미래에셋자산운용 머니마켓 ETF 순자산 4조 돌파',
+ '한투운용, 미국 대표지수 ETF 2종 개인 순매수 1조 돌파',
+ '미래에셋운용, 머니마켓액티브 ETF 순자산 4조원 다시 넘어...머니마켓 ETF 2위',
+ '미래에셋자산운용, 머니마켓 ETF 순자산 4조 돌파…연환산 수익률 3.7%',
+ '한투운용, 미국 대표지수 ACE ETF 2종 올해 개인 순매수 1조원 돌파',
+ '미래에셋운용, 투자 대기자금 운용 수요 확보..머니마켓 ETF 순자산 4조 돌파'
+].map((t,i)=>({...make(1200+i,t,'수급·성과').a,date:'2026-12-07',published:`2026-12-07T${String(1+i).padStart(2,'0')}:00:00Z`}));
+repeatedMilestones[1]={...repeatedMilestones[1],summary:'12/4 기준 TIGER 머니마켓액티브 순자산 4조1,524억원',summaryKind:'summary'};
+repeatedMilestones[8]={...repeatedMilestones[8],summary:'1/2~12/4 ACE 미국S&P500·미국나스닥100 합산 개인 순매수 1조235억원',summaryKind:'summary'};
+for(let shift=0;shift<repeatedMilestones.length;shift++){
+ const input=[...repeatedMilestones.slice(shift),...repeatedMilestones.slice(0,shift)];
+ for(const items of [input,[...input].reverse()]){
+  const events=groupStories(items);assert.equal(events.length,2);
+  const display=compressFlowTopics(events);assert.equal(display.length,2);
+  assert.deepEqual(display.map(s=>s.others.length+1).sort(),[4,6]);
+  assert(display.every(s=>s.a.summaryKind==='summary'));
+  assert.equal(new Set(display.flatMap(s=>[s.a,...s.others]).map(a=>a.id)).size,10);
+ }
+}
+const checkMilestoneSeparation=(base,title)=>{
+ const other={...base,id:'different-milestone',url:'https://example.com/different-milestone',title,summary:undefined,summaryKind:undefined};
+ assert.equal(groupStories([base,other]).length,2,title);
+ assert.equal(compressFlowTopics(groupStories([base,other])).length,2,title);
+};
+for(const title of [
+ '미래에셋운용 TIGER 머니마켓 ETF 순자산 5조원 돌파',
+ '미래에셋운용 TIGER 머니마켓 ETF 개인 순매수 4조원 돌파',
+ '삼성운용 KODEX 머니마켓 ETF 순자산 4조원 돌파',
+ '미래에셋운용 TIGER 머니마켓플러스 ETF 순자산 4조원 돌파',
+ '미래에셋운용 TIGER 머니마켓 ETF 순자산 4조달러 돌파'
+])checkMilestoneSeparation(repeatedMilestones[1],title);
+for(const title of [
+ '한투운용 ACE 미국 대표지수 ETF 2종 하루 개인 순매수 1조원 돌파',
+ '한투운용 ACE 미국 대표지수 ETF 2종 올해 순자산 1조원 돌파',
+ '한투운용 ACE 미국 대표지수 ETF 2종 올해 순유입 1조원 돌파'
+])checkMilestoneSeparation(repeatedMilestones[8],title);
+const withoutBodies=repeatedMilestones.map(({summary,summaryKind,...a})=>a);
+assert.equal(groupStories(withoutBodies).length,2,'aliases resolve without requiring a pre-existing summary');
+for(let end=1;end<=10;end++)assert(groupStories(withoutBodies.slice(0,end)).length<=2,'later syndication adds sources instead of event cards');
+console.log('PASS: December 7 ten headlines become two events in twenty arrival orders, verified representatives, incremental arrival and metric/product/period/amount/currency boundaries');
+
+const decemberEdition=JSON.parse(fs.readFileSync('tests/fixtures/syndication-2026-12-07.json','utf8'));
+const decemberTargets=decemberEdition.filter(a=>/한투운용|한국투자신탁운용|ACE/.test(a.title)&&/(?:美|미국).*대표지수.*2종/.test(a.title)&&/개인.*순매수/.test(a.title)||/미래에셋|TIGER/.test(a.title)&&/머니마켓/.test(a.title)&&/순자산.*4조/.test(a.title));
+let decemberMembership;
+const decemberOriginal=JSON.stringify(decemberEdition);
+for(const input of [decemberEdition,[...decemberEdition].reverse(),[...decemberEdition].sort(compareImportance)]){
+ const groups=groupStories(input);
+ const ids=new Set(decemberTargets.map(a=>a.id));
+ const targets=groups.filter(s=>[s.a,...s.others].some(a=>ids.has(a.id)));
+ const membership=groups.map(s=>({representative:s.a.id,members:[s.a,...s.others].map(a=>a.id).sort()})).sort((a,b)=>a.representative.localeCompare(b.representative));
+ if(decemberMembership)assert.deepEqual(membership,decemberMembership);else decemberMembership=membership;
+ assert.deepEqual(targets.map(s=>s.others.length+1).sort((a,b)=>a-b),[10,25]);
+ assert(targets.every(s=>s.a.summaryKind==='summary'));
+ assert.equal(JSON.stringify(decemberEdition),decemberOriginal);
+ assert.equal(targets.length,2,'the live ACE index pair and TIGER cash-fund milestones each occupy one card');
+ assert.deepEqual(new Set(groups.flatMap(s=>[s.a,...s.others]).map(a=>a.id)),new Set(input.map(a=>a.id)));
+}
+
+console.log('PASS: December 7 live edition: ACE index pair 10 reports and TIGER money market 25 reports each use one verified card in three sort orders; all 164 original articles and stable group membership retained');
