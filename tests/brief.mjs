@@ -141,6 +141,39 @@ assert.equal(groupStories(ambiguousFlow).length,3,'unknown horizon cannot bridge
 const topicMarketURL=url(fs.readFileSync('lib/market.ts','utf8').replaceAll('./service-events',serviceURL).replaceAll('./insights',insightURL));
 const topicsURL=url(fs.readFileSync('lib/flow-topics.ts','utf8').replaceAll('./fund-flow-announcements',flowAnnouncementURL).replaceAll('./announcement-events',announcementURL).replaceAll('./brief',briefURL).replaceAll('./bond-milestones',bondMilestonesURL).replaceAll('./overseas-events',overseasURL).replaceAll('./market',topicMarketURL).replaceAll('./ranking',rankURL).replaceAll('./insights',insightURL));
 const {compressFlowTopics}=await import(topicsURL);
+const {category:announcementCategory}=await import(classifyURL);
+const announcementTitles=[
+ '삼성자산운용, ETF 교육에 콘텐츠 차별화…구독자 10만명 돌파',
+ 'KB자산운용, 美 우주항공 ETF 중 스페이스X 비중 최대',
+ "KB자산운용, 우주·위성통신 기업 담은 'RISE 미국우주위성통신 ETF' 주목",
+ 'KB자산운용, 우주위성통신 ETF에 스페이스X 30.4% 편입…광통신 인프라도 투자',
+ "KB운용, 우주 데이터센터 주목…'RISE 미국우주위성통신 ETF' 제시",
+ '삼성자산운용, ETF 교육 콘텐츠 경쟁력 인정...디지털 광고 대상 우수상',
+ "삼성자산운용 ETF 채널 '강남역8번출구', 디지털 광고 대상 우수상",
+ '삼성자산운용, ETF 교육 콘텐츠로 대한민국 디지털 광고 대상 우수상',
+ "ETF 교육에 예능 접목…삼성운용 '강남역8번출구' 광고 대상 우수상",
+ '삼성자산운용, ETF 교육 컨텐츠 ‘생각하는 도형’ 디지털 광고 대상 우수상',
+ "삼성자산운용, ETF 교육 유튜브 '강남역8번출구'로 디지털광고대상 우수상 수상",
+ '삼성자산운용, ETF 교육도 예능처럼…‘강남역8번출구’ 디지털 광고 대상 우수상'
+];
+const announcements=announcementTitles.map((t,i)=>({...make('announcement-'+i,t,announcementCategory(t)).a,date:'2026-12-09',published:'2026-12-09T01:00:00Z'}));
+for(const input of [announcements,[...announcements].reverse(),[...announcements.slice(5),...announcements.slice(0,5)]]){
+ const result=compressAnnouncement(input);
+ assert.deepEqual(result.map(s=>s.others.length+1).sort((a,b)=>a-b),[4,8],'12 reported headlines form two issues regardless of input order');
+ assert.equal(new Set(result.flatMap(s=>[s.a,...s.others]).map(a=>a.id)).size,12,'all original links retained');
+ assert.equal(result.find(s=>s.a.title.includes('삼성')).a.category,'마케팅');
+}
+function compressAnnouncement(input){return compressFlowTopics(groupStories(input))}
+assert.equal(groupStories(announcements,false).length,12,'ungrouped view remains available');
+assert.equal(groupStories([announcements[2],{...announcements[4],id:'different-fund',url:'https://example.com/different-fund',title:'KB운용, RISE 미국우주항공 ETF 주목'}]).length,2,'different named funds stay separate');
+assert.equal(groupStories([announcements[2],{...announcements[4],id:'different-day',date:'2026-12-10',published:'2026-12-10T01:00:00Z'}]).length,2,'separate publication days stay separate');
+const weighted={...announcements[3],id:'weight40',url:'https://example.com/weight40',title:announcements[3].title.replace('30.4%','40.4%')};
+assert.equal(groupStories([announcements[2],announcements[3],weighted]).length,3,'different weights and ambiguous unnamed measurement stay separate');
+const secondMilestone={...announcements[0],id:'subscribers20',url:'https://example.com/subscribers20',title:announcements[0].title.replace('10만명','20만명')};
+assert.equal(groupStories([announcements[0],secondMilestone,announcements[6]]).length,3,'conflicting subscriber milestones cannot bridge through an award');
+console.log('PASS: reported 12 headlines to 2 issues, order independence, category correction, link retention, distinct products/days/weights/milestones');
+
+
 const topicEvents=groupStories([make(810,'Bitcoin ETFs lose $255m over 30 days despite BlackRock inflows','수급·성과').a,make(811,'U.S. Spot Bitcoin ETFs See $292 Million in 30-Day Net Outflows','수급·성과').a,make(812,'美 비트코인(BTC) 현물 ETF, 30일간 2억9200만달러 순유출','수급·성과').a,make(813,'Bitcoin ETF Inflows Return as IBIT Trading Volume Shrinks','수급·성과').a,make(814,'SEC approves Bitcoin ETF rules','제도·시장').a].map(a=>({...a,marketHint:'overseas'})));
 const topicDisplay=compressFlowTopics(topicEvents);assert.equal(topicDisplay.length,4);assert(!topicDisplay.some(s=>s.relatedKind==='coverage'));assert(topicDisplay.some(s=>s.a.id==='814'));assert.equal(topicDisplay.filter(s=>[s.a,...s.others].some(a=>a.id==='811'||a.id==='812')).length,1);
 const retained=topicDisplay.flatMap(s=>[s.a,...s.others]).map(a=>a.id);assert.equal(retained.length,5);assert.equal(new Set(retained).size,5);
@@ -767,3 +800,21 @@ const competitorBranch={...serviceAnchor,id:'service-second-branch',url:'https:/
 assert.equal(groupStories([serviceAnchor,competitorBranch,unknownVenue]).length,3,'an unnamed subsidiary cannot bridge two explicitly different legal entities');
 const serviceAssetManager={...serviceAnchor,id:'service-other-entity-type',url:'https://example.com/service-other-entity-type',summary:undefined,summaryKind:undefined,title:'미래에셋운용, 영국 리테일 ETF 시장 유동성 공급 개시'};
 assert.equal(groupStories([serviceAnchor,serviceAssetManager]).length,2,'an asset manager cannot inherit a same-group securities company service announcement');
+
+
+const december9=JSON.parse(fs.readFileSync('tests/fixtures/syndication-2026-12-09.json','utf8'));
+const december9Articles=december9.articles.map(a=>({...a,category:announcementCategory(a.title)}));
+const december9Original=JSON.stringify(december9Articles);
+for(const input of [december9Articles,[...december9Articles].reverse(),[...december9Articles].sort(compareImportance)]){
+ const groups=compressFlowTopics(groupStories(input));
+ const members=s=>[s.a,...s.others];
+ const education=groups.filter(s=>members(s).some(a=>/강남역8번출구|생각하는 도형|ETF 교육/.test(a.title)));
+ const space=groups.filter(s=>members(s).some(a=>/KB(?:자산)?운용/.test(a.title)&&/우주|위성/.test(a.title)));
+ assert.equal(education.length,1);assert.equal(members(education[0]).length,11);
+ assert.equal(education[0].a.category,'마케팅','all educational channel aliases use marketing');
+ assert.equal(space.length,1);assert.equal(members(space[0]).length,5);
+ assert.deepEqual(new Set(groups.flatMap(members).map(a=>a.id)),new Set(input.map(a=>a.id)));
+ assert.equal(groups.length,17,'other edition issues remain available');
+}
+assert.equal(JSON.stringify(december9Articles),december9Original,'source articles are unchanged');
+console.log('PASS: December 9 actual edition: 11 Samsung and 5 KB reports become 2 cards in three orders; marketing classification, every source and 15 other issues retained');

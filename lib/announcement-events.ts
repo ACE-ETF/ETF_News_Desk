@@ -165,6 +165,7 @@ export function announcementEventKeys(articles:Article[]):Map<string,string>{
   if(ownWeights.length>1||!ownWeights.length&&values.length>1)continue;
   assign(r.a.id,[['constituent-addition',r.issuer,r.a.date,product,'ANTHROPIC',ownWeights[0]??values[0]??'unspecified'].join(':')]);
  }
+ for(const [id,key] of scopedReleaseKeys(articles))keys.set(id,key);
  return keys;
 }
 
@@ -317,5 +318,48 @@ export function bulletinEventKeys(articles:Article[]):Map<string,string>{
  }
  const pensions=rows.filter(r=>/미래에셋|미래운용|TIGER/.test(r.t)&&/연금자산\d+조/.test(r.t)&&/돌파/.test(r.t)&&!/전망|목표|인터뷰/.test(r.t));
  for(const r of pensions)assign(r,'pension-aum',r.t.match(/연금자산(\d+)조/)![1],pensions.filter(p=>p.t.match(/연금자산(\d+)조/)?.[1]===r.t.match(/연금자산(\d+)조/)?.[1]));
+ return keys;
+}
+
+
+// Category-independent identities for education awards and named product profiles.
+function scopedReleaseKeys(articles:Article[]):Map<string,string>{
+ const compact=(s:string)=>s.normalize('NFKC').replace(/美/g,'미국').replace(/[\s‘’“”\'"·]/g,'').toUpperCase();
+ const isOtherEvent=(t:string)=>/신규상장|출시|상장폐지|청산|거래정지|보수인하|순자산|순매수|수익률|분배금|이벤트|경품|후속|새시즌/.test(t);
+ const keys=new Map<string,string>();
+ const rows=articles.map(a=>({a,t:compact(a.title)}));
+ const education=rows.filter(({t})=>/삼성(?:자산)?운용|KODEX/.test(t)&&!isOtherEvent(t)
+  && /ETF교육|강남역8번출구|생각하는도형/.test(t));
+ const award=(t:string)=>/광고대상|KODAF/.test(t)&&/우수상|수상/.test(t)&&!/최우수상|광고대상대상/.test(t);
+ for(const {a,t} of education){
+  const milestone=t.match(/구독자(\d+(?:\.\d+)?만?)명돌파/)?.[1];
+  const channelProfile=/강남역8번출구|생각하는도형/.test(t)&&/예능|콘텐츠|컨텐츠/.test(t)&&/공부|교육|투자문화/.test(t);
+  if(!award(t)&&!channelProfile&&!(milestone&&/ETF교육/.test(t)&&/콘텐츠|컨텐츠/.test(t)))continue;
+  const year=t.match(/20\d{2}/)?.[0]||a.date.slice(0,4);
+  if(year!==a.date.slice(0,4))continue;
+  const sameDay=education.filter(x=>x.a.date===a.date);
+  const anchors=sameDay.filter(x=>award(x.t)&&/디지털광고대상|KODAF/.test(x.t)&&/강남역8번출구|생각하는도형/.test(x.t)
+   && (!/20\d{2}/.test(x.t)||x.t.includes(year)));
+  // The channel and educational series are aliases in the award release.
+  // Conflicting subscriber milestones cannot bridge through generic award titles.
+  const counts=new Set(sameDay.map(x=>x.t.match(/구독자(\d+(?:\.\d+)?만?)명돌파/)?.[1]).filter(Boolean));
+  if(!anchors.length)continue;
+  keys.set(a.id,`announcement:${a.date}:samsung:etf-education:kodaf:${year}:excellence${milestone&&counts.size>1?':subscribers:'+milestone:''}`);
+ }
+
+ const profiles=rows.filter(({t})=>/KB(?:자산)?운용|RISE/.test(t)&&/ETF/.test(t)&&!isOtherEvent(t));
+ const product=(t:string)=>t.match(/RISE(미국[가-힣A-Z0-9&+()-]+?)ETF/)?.[1]||'';
+ const weight=(t:string)=>t.match(/(?:스페이스X|SPACEX)(?:비중|에|를|을)?(\d+(?:\.\d+)?)%/)?.[1]||'';
+ const anchors=profiles.filter(x=>product(x.t)&&/우주|위성/.test(x.t));
+ for(const {a,t} of profiles){
+  const named=product(t);
+  if(!/우주|위성|스페이스X|SPACEX/.test(t)||!/주목|제시|담은|비중|편입|투자|인프라/.test(t))continue;
+  const sameDay=profiles.filter(x=>x.a.date===a.date);
+  const products=[...new Set(anchors.filter(x=>x.a.date===a.date&&(!named||product(x.t)===named)).map(x=>product(x.t)))];
+  if(products.length!==1||products[0]!=='미국우주위성통신')continue;
+  const weights=new Set(sameDay.filter(x=>!product(x.t)||product(x.t)===products[0]).map(x=>weight(x.t)).filter(Boolean));
+  if(weights.size>1&&!weight(t))continue;
+  keys.set(a.id,`announcement:${a.date}:rise:${products[0]}:product-profile${weights.size>1?':'+weight(t):''}`);
+ }
  return keys;
 }
