@@ -8,6 +8,56 @@ const issuers: [RegExp,string][] = [
  [/NH아문디|HANARO/i,'HANARO'], [/키움(?:투자)?(?:자산)?운용|KIWOOM/i,'KIWOOM'],
 ];
 const compact=(s:string)=>s.normalize('NFKC').replace(/[\s'"‘’“”]/g,'').toUpperCase();
+// Resolve recurring announcement aliases across the full batch before choosing
+// representatives. An abbreviated product/period joins only one compatible event.
+function domesticMilestoneKeys(articles:Article[]):Map<string,string>{
+ const records=articles.flatMap(a=>{
+  const t=compact(a.title).replace(/美/g,'미국');
+  const names=managerIds(a.title);
+  if(names.length!==1||!/ETF|상장지수펀드/.test(t)||/비교|전망|목표|예상|순매도|순유출|출시|상장폐지|청산/.test(t))return [];
+  const cash=/머니마켓(?:액티브)?ETF/.test(t);
+  const indexPair=/미국대표지수(?:투자)?(?:[A-Z]+)?ETF2종|미국대표지수[A-Z]*2종|미국S&P500.*(?:미국)?나스닥100.*ETF/.test(t);
+  if(!cash&&!indexPair)return [];
+  if(indexPair&&/ETF(?:등)?[3-9]종/.test(t))return [];
+  // Structured, hedged and multi-asset products are distinct identities.
+  const modifiers=['채권혼합','커버드콜','레버리지','인버스','플러스','합성','(H)','(UH)','패시브',...(cash?['미국','중국','일본','글로벌','달러','엔화','유로','환헤지','환노출','초단기']:[])].filter(x=>t.includes(x));
+  const metric=t.match(/(개인(?:누적)?순매수|순매수|순유입|자금유입|순자산(?:총액|규모)?|운용자산)(?:은|이|가|약|합산|누적|올해|연초이후|다시)*?(\d[\d,]*(?:\.\d+)?)(천|만)?(조|억)(?:(\d[\d,]*)억)?(원|달러|USD|弗|유로|EUR|위안|CNY)?/);
+  if(!metric)return [];
+  const kind=/순자산|운용자산/.test(metric[1])?'aum':/개인/.test(metric[1])?'personal-buy':/순매수/.test(metric[1])?'net-buy':'net-inflow';
+  if(cash&&kind!=='aum')return [];
+  const amount=Number(metric[2].replace(/,/g,''))*(metric[3]==='천'?1000:metric[3]==='만'?10000:1)*(metric[4]==='조'?1e12:1e8)+Number((metric[5]||'0').replace(/,/g,''))*1e8;
+  if(!Number.isFinite(amount)||amount<=0)return [];
+  const tail=t.slice((metric.index||0)+metric[0].length);
+  const threshold=/^(?:을|를)?(?:돌파|다시넘|넘|상회|초과)/.test(tail);
+  // Periods after the main metric can describe a secondary change (e.g. AUM
+  // 4 trillion, +1 trillion in three months), not the primary observation.
+  const prefix=t.slice(0,(metric.index||0)+metric[1].length);
+  const horizon=kind==='aum'?'snapshot':/연초|올해|올들어/.test(prefix)?'ytd':/하루|일간|당일|전일/.test(prefix)?'daily':prefix.match(/(?:최근)?(\d+)(개월|년|주|일)간?/)?.[0]||'';
+  const reference=t.match(/(?:20\d{2}년)?\d{1,2}월\d{1,2}일(?:기준|현재)|\d{1,2}월말/)?.[0]||'';
+  const currency=/달러|USD|弗/.test(metric[6]||'')?'USD':/유로|EUR/.test(metric[6]||'')?'EUR':/위안|CNY/.test(metric[6]||'')?'CNY':'KRW';
+  const ranks=[...t.matchAll(/(머니마켓ETF|동종ETF|전체ETF)(?:중)?(\d+)위/g)].map(m=>[m[1],m[2]]);
+  const confirmed=a.summaryKind==='summary'?metrics(compact(a.summary||'')).filter(m=>m.kind===(kind==='aum'?'aum':'inflow')&&m.currency==='KRW').map(m=>m.value):[];
+  return [{a,family:[names[0],cash?'money-market':'us-index-pair',...modifiers,kind,currency].join(':'),amount,threshold,horizon,reference,confirmed,ranks}];
+ });
+ const keys=new Map<string,string>();
+ for(const r of records){
+  const nearby=records.filter(s=>s.family===r.family&&s.a.date===r.a.date&&Math.abs(Date.parse(s.a.published)-Date.parse(r.a.published))<=18*3600000);
+  // A rounded threshold must resolve to one exact observation. Never let it
+  // bridge two different precise amounts just because both exceed the threshold.
+  const compatible=nearby.filter(s=>s.amount===r.amount||r.threshold&&r.confirmed.includes(s.amount)&&s.amount>=r.amount&&s.amount<r.amount*1.05||s.threshold&&s.confirmed.includes(r.amount)&&r.amount>=s.amount&&r.amount<s.amount*1.05);
+  if(compatible.length<2||!compatible.some(s=>s.threshold))continue;
+  const exact=[...new Set(compatible.filter(s=>!s.threshold).map(s=>s.amount))];
+  const amount=exact.length===1?exact[0]:r.amount;
+  const periods=[...new Set(compatible.map(s=>s.horizon).filter(Boolean))];
+  const references=[...new Set(compatible.map(s=>s.reference).filter(Boolean))];
+  const conflictingRanks=compatible.some(s=>s.ranks.some(([scope,rank])=>compatible.some(p=>p.ranks.some(([other,value])=>scope===other&&rank!==value))));
+  const ambiguous=conflictingRanks||exact.length>1&&r.threshold||!r.horizon&&periods.length>1||!r.reference&&references.length>1;
+  const horizon=r.horizon||(periods.length===1?periods[0]:'unspecified');
+  const reference=r.reference||(references.length===1?references[0]:'');
+  keys.set(r.a.id,ambiguous?'milestone-unresolved:'+r.a.id:['domestic-milestone',r.a.date,r.family,amount,horizon,reference].join(':'));
+ }
+ return keys;
+}
 const productPattern=/(KODEX|TIGER|ACE|RISE|SOL|PLUS|HANARO|KIWOOM)([가-힣A-Z0-9&+().·%/-]{1,80}?커버드콜(?:액티브)?(?:\([A-Z]+\))?)/g;
 const period=(s:string)=>/하루|일간|당일|일일|전일|어제/.test(s)?'daily':/최근한달|1개월|한달|월간/.test(s)?'month':/연초|올해|올들어/.test(s)?'ytd':'';
 type Metric={kind:string;value:number;unit:number;threshold:boolean;period:string;currency:string};
@@ -42,7 +92,7 @@ export function fundFlowAnnouncementKeys(articles:Article[]):Map<string,string>{
   return [{a,title,issuer:names[0],named:[...new Set(named)],bodyNames:[...new Set(bodyNames)],titleMetrics:metrics(title),bodyMetrics:metrics(body),period:period(title)}];
  });
  const anchors=records.filter(r=>r.bodyNames.length===1&&r.bodyNames[0].startsWith(r.issuer)&&r.bodyMetrics.some(m=>m.kind==='inflow'&&m.period==='ytd'&&m.currency==='KRW'));
- const keys=new Map<string,string>([...mixedKeys,...cashFundFlowKeys(articles),...firstDayFlowKeys(articles)]);
+ const keys=new Map<string,string>([...domesticMilestoneKeys(articles),...mixedKeys,...cashFundFlowKeys(articles),...firstDayFlowKeys(articles)]);
  for(const r of records){
   if(keys.get(r.a.id)?.startsWith('first-day-flow:'))continue;
   const candidates=anchors.filter(anchor=>{
@@ -243,3 +293,4 @@ function mixedIndexFlowKeys(articles:Article[]):Map<string,string>{
  }
  return keys;
 }
+
