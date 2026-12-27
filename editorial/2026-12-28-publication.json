@@ -1,0 +1,582 @@
+{
+  "items": [
+    {
+      "id": "35cbd966c3414ad41a5b32ecd67550965732b7dadc419133d4fb0e5acf5a66b7",
+      "title": "[2026 증시 결산] ③ ETF 순자산 500조 신기록…개미 85조 샀다",
+      "text": "본문 확인: 12월 24일 국내 ETF 순자산은 403조667억원으로 5월 첫 500조원 돌파 후 줄었다. 개인은 1월 2일~12월 24일 85조9,320억원 순매수했고, 하반기 순설정은 머니마켓·미국 지수 상품으로 분산됐다.",
+      "kind": "summary",
+      "sourceUrl": "https://www.yna.co.kr/view/AKR20261225046200008"
+    },
+    {
+      "id": "40bd7867a262704fe8c2b24d2741076e45e875198f68adcb52a97596a54e038f",
+      "title": "[ETF워치]상장된 건 1200개, 거래는 50개 종목에 87% 집중",
+      "text": "본문 확인: ETF 거래대금 상위 50개 비중은 연초 첫 10거래일 72.3%에서 12월 11~24일 86.7%로 높아졌다. 같은 비교에서 삼성·미래에셋의 거래대금 점유율은 78.5%에서 89.3%로 상승했다.",
+      "kind": "summary",
+      "sourceUrl": "https://news.bizwatch.co.kr/article/market/2026/12/24/0021"
+    },
+    {
+      "id": "b68ef455764e31aa7649aedff82ec90a80e1ed702540528af954e71ec0c8d19c",
+      "title": "ETF분배금 지급일 단축 잇따라…한투운용도 \"T+2→T+1'",
+      "text": "본문 확인: ACE ETF 분배금 입금이 지급기준일 이후 2영업일에서 1영업일로 단축된다. 12월 28일 관련 공시가 이뤄지는 약 50개 상품부터 적용되며, 해당 분배금은 2027년 1월 4일 지급 예정으로 안내됐다.",
+      "kind": "summary",
+      "sourceUrl": "https://www.yna.co.kr/view/AKR20261224037300008"
+    },
+    {
+      "id": "0d35c1e8c292b5663d36a8cf94cda7bb44023e859d2646702ec72458f26d51e0",
+      "title": "Janus Henderson Global Research-Engineered Equity Active ETF Reports 2.95% Net Return for November 2026",
+      "text": "제목 번역: 야누스헨더슨 글로벌 리서치 엔지니어드 주식 액티브 ETF, 2026년 11월 비용 차감 후 수익률 2.95% 보고 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxNZUZ1TVY3SGRfWk5LVnVyd09BNlZoZmlLT0hYOGNOT0pBek00dWdfLXRkU1NoTDBWOFRXaG5yZVhvMHVnZE5ObTJyWTM0bnRfZnZyRV94eWJfQndWS0g0WTF6N0RBTF9mMzc3Smtndk1tRUdUTEtIRTJiMVhueGgxTHdXaFFTV2Q4OEliQ0dxdUxVSFN6dkRRdDdFMkJwSlUyc0dsVTkxZVFZalVqd1hPOGJqT2ZJVWVIVDFCR1JxSlRHUlNQMFQ4Vi1KRFpHZXhhd1NtQXVYQ2Q0QjQ?oc=5"
+    },
+    {
+      "id": "9999f4ed3127531b08bfd141e6ec311bac94dc769b646823a632a56630defd8d",
+      "title": "Korea Investment Management Moves Up ACE ETF Payout Dates by a Day",
+      "text": "제목 번역: 한국투자신탁운용, ACE ETF 분배금 지급일 하루 단축 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQa2VlYVRmVGJXZ1pxUFVWME15X1Q3Y2sydzdNb20wVVpCRGJBOXM5dFhNNzk0b3ZRdVZxaVBVVGl2dTkzenN3RGVJdlJYNndwckpybUc1UnpLVXh2TTU2MU1lc3c3bWc3cklDNGg4RXlOd1EtYmJxOEt2Mzk5bUZScGtXOGQ0YWZVUUVUQWdUUW10YThQQmdBalc5WkR2Vkk?oc=5"
+    },
+    {
+      "id": "9a5d0c96c448767a1e117ec41a5e05462de0d986b0fba7457b7aaf28a908f11b",
+      "title": "Russell Investments Australian Select Corporate Bond ETF Declares Quarterly Distribution of AUD 0.19876900",
+      "text": "제목 번역: Russell Investments 호주 셀렉트 회사채 ETF, 분기 분배금 0.19876900호주달러 발표 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxPd3RfSlhKVFdDdzM1YmdJRXNELU1SOEJBbkZyNHlMTzh4dTRON0JkSGFESWp6XzVNb0hlQnp0elpUeXpmRnJGVUZNclpnMTNXVWh2X3JnMDNtanFpWUMyWXJlMk41MllOQTVPd0wzOHFUZUtJb1R1eThMLVdJWHBnTDdwZV9ma3FMZWdId1pidks1UkF3dEdueXZDcjE2cEF0QjNFTENwalNGdEVuNzNJcmdrSXU1bkplQ0diRTdDRWxQQUNzcmd4LUxXR1BtWEh0WUlyWktDVHFjaTZSZkh2Vg?oc=5"
+    },
+    {
+      "id": "9ae085c172f23fff115b2f4f94905df46b8b94ae13cdac676fe99f2273c41417",
+      "title": "JPMorgan Australia Equity Active ETF Declares Estimated 20.0460 Cents Per Unit Distribution for December 2026 Quarter",
+      "text": "제목 번역: JP모건 호주 주식 액티브 ETF, 2026년 12월 분기 예상 분배금 좌당 20.0460센트 발표 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi7wFBVV95cUxQZTJiN05XYkpfOV8yWW4xNnh2V0tjOU1kY0M2MFh5NGZoNU0xQjMzR1NxT192eHdELXRwUDNMeXpsdkVlZVJMU3F3MDl5LTJ5Z0RKSmM3OHpJRDJSQVV1Yi1OSFJNdjNxNTZGR0RTWVZkdHhzcjAzanhnN0hKZFB6NktrUlhfWGxHcEhnV2ZkWTVLTEh4RGg4RVM2VVFrY3JaNGNVYkkyN3VWTkhhYU00UEJwWFV5dXVweDFDMnlOcFI5QUpUQVFtWlZZVjRUTWZYeDhMdEtIdmVQcU1DS2FhWW95MnNZbXBVcm5Zc2tDMA?oc=5"
+    },
+    {
+      "id": "b21e6df5651bb32d44dceee4b7c8137a1f9a7c59aa37f300fa4892f3fd6dd52f",
+      "title": "Coolabah Active Global Bond Complex ETF Declares Estimated 3.7 Cents Per Unit Distribution for Quarter Ending 31 December 2026",
+      "text": "제목 번역: Coolabah 액티브 글로벌 채권 복합 ETF, 2026년 12월 31일 종료 분기 예상 분배금 좌당 3.7센트 발표 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi-wFBVV95cUxQb1FBbHR4TjJYTW5BaUtvSm02eWFjTzlXWFNzT3FVTGxKQ0FYMFpUbXFaWlJ1SUdvSUFjdnlfenFlTFFWd3d3RnRuaDM3a0tfR1Z4T3I5MjNpNlZWZGNxeV9HWXhhVWdnT1RRMjZPdzZIcTJiWFhaRE9uRUtHRHlTLTZ2NzhWNGx5LV9YX3duQmQ2VkVXSFJ0dE10LXhGYmpnaTVtemNITzZYN1djNVBpNkxBSm5qSVE0N05uRTNpalBDeDdfTWoxWGc1SkxVU09Eckxmdkhla19QcURmLW5UQkk3b1VTSE9QdHNHRHJySktLdmRLb2hCQ0E0cw?oc=5"
+    },
+    {
+      "id": "f6d6830f3f92ee4dcf49ea176067c5ddb9c4c9b48cc7a75e8142470ebf1c138f",
+      "title": "Ardea Real Outcome Bond Complex ETF Declares 12.3926 Cents Per Unit Quarterly Distribution for Period Ended 31 December 2026",
+      "text": "제목 번역: Ardea Real Outcome 복합 채권 ETF, 2026년 12월 31일 종료 기간 분기 분배금 좌당 12.3926센트 발표 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi-AFBVV95cUxQbXVDc19nS2lmQnp0cUNXb3VGZUhDeHdjQ21TLXRLM00tejBWNktCdTRQVnBrRGg0Q0tNTkU3bnZEQnlJa0ctcC1LOXI3MVdfaGpxdHk3SG1OWk5BLWY3R3JjZHQ5Wm1NTDFCMEk4QUNEbzR4cUZUc1MtY2J0VjNKeUFKRU9NblNuSm56bWx3dVlIUUk1OGpVR2VWa2lHTkFYWU5zeUVWNzRnbFFqV25oUk9sSEtuamR2VFdKbGMzbDRDNnlJbnA0Tmd5QllBSktTRWpkWUhlNVhIck5aOFNvdlJ2OUVqdEF0dVhNZ01hVm9yUG90eGU2Mg?oc=5"
+    },
+    {
+      "id": "7a44c443d3206d2a659edaac7d3a9d831eeac98bc49565dd413c1a0b8fb3a363",
+      "title": "Korea Investment Management Says \"ACE ETF Distribution Payments to Arrive One Day Earlier\"",
+      "text": "제목 번역: 한국투자신탁운용, ACE ETF 분배금 하루 일찍 지급한다고 발표 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMickFVX3lxTE9VanFLUGhxZ195X2tNY2xWNndYYUVQUU1rYXp4MlZ1NTBWX0s5ajF3U1pNbElKbzFaNnZaak9TM2Y1M19DbDJ3b2hZMmpQVkFRV3AzWFl6Smw3NGV3RDE4R3ZnSk5yM0NSczJ1RTYwLUd2UQ?oc=5"
+    },
+    {
+      "id": "13f0bc95adcb1a675c426a5f88c9651be1973ddd9acbd9383e94908a4c5a4481",
+      "title": "Equity Trustees Declares No Distribution for Montaka Global Investments Fund (Hedged) Active ETF for Period Ending 31 December 2026",
+      "text": "제목 번역: Equity Trustees, Montaka 글로벌 투자 환헤지 액티브 ETF의 2026년 12월 31일 종료 기간 무분배 발표 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMigAJBVV95cUxQcVh0NUJmTmpKZUNXQXNZSTA0ZEo0T2JsTTNia1hJajdkOWUyVVpwbzVxbmhaUlB2MGQwTmNsRFBZUUk3dXo1SHo3YW5oNmtBckRMdzJBME81WVpEbjNQd0ViczBNMGxrUnY0VHpnU0l4czFONEhIZ1Vuc1pmVHA5cUJidmRyaXYtblBJOG9BTHBQd1VVV3pOR0QxOXVnMTdPaDk4YlpORGNLTWNNRWZDRGhCYnRwVWdxTmI3N2lLbTlOaE9rNkdFVmZpZGV4dENNaDBCQkxvM2tvSlJCbElTTkE0R3Zjb3JIVmtwRy1GRUxFY3I0bWlRanU4VHNsdUZz?oc=5"
+    },
+    {
+      "id": "a953673c7da9aff052db9fc86909028e3c4577cabfce10cab06dd1ec103ca2da",
+      "title": "Schwab US Dividend Equity ETF (SCHD) News, Articles, Events & Latest Updates",
+      "text": "제목 번역: 슈왑 미국 배당주 ETF(SCHD) 뉴스·기사·이벤트·최신 소식 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE5PX1htWW5CS3VFeEdrMG5QUGFzRGh1bkNqZi1PTThzQW9aSGpIRnRKbmRKTzdLX0tqa2ZBYk1qSTFEMVFLSWpHVHVPTmZ4QnpB?oc=5"
+    },
+    {
+      "id": "724c21ce05cf239ec31518299526caf7f003f550276b5a4e239451eda20c9abd",
+      "title": "The Best Low-Cost ETFs to Buy in 2027 and Hold for the Next Decade",
+      "text": "제목 번역: 2027년 매수해 향후 10년 보유할 저비용 ETF 추천 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxPVktPUFphRjdJbHgybUJBNy1nYV9HSGZPT0w0SHhTbHJuZUJuX1lZNk5OR3RKZ0RIS1U0T1JtckVYNU5jLVM4RjlTUEN4aGRuMHZJZ2JZUjJ6U21tTjBmTHVFLTFDelpqQTFrWjl5Szc1S2VtVVVkNjBXWXNoMnFTeDVLdFhnalE2R1RCX1BZUXJIcHdWOFB3aUNPaFFMZ00zWjFZcHBRR1VwVHpqaVBjNmVRanlUZVVob3MzU1l3cDEwYzVuZkdwQzhLbzdsLXNETks0eVRJbWRUM0FNYnc?oc=5"
+    },
+    {
+      "id": "cb472aecb82439fac601488b5f181e75b5b33890f5453805d2f528965dfa1e22",
+      "title": "BNP Paribas SS wins mandate for Generali ETF platform",
+      "text": "제목 번역: BNP파리바 증권서비스, 제너럴리 ETF 플랫폼 업무 수임 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMihgFBVV95cUxOVmN6ZnVMSHM4M2dfWmxNUGk1ekRpN29NWnM2T3cxZzZzYkk3TmNyenhNSm1HMVdhdUFlNG10eGNzWVlIS1dnMlNNWE1lbi04QU90a3hydkVWUFJqcW83cWNjVWxfVnFnZjlDN3hzT201NG56MmFkNkJZOW5oV0UzXzV2UFRsdw?oc=5"
+    },
+    {
+      "id": "678f5c995adb425bfbf75e49ad02e0f982836729448099d93b059f38b9a49b0a",
+      "title": "Russell Investments Select Corporate Bond ETF (ASX:RCB) Estimates 19.8769 Cent Payout",
+      "text": "제목 번역: Russell Investments 셀렉트 회사채 ETF(ASX:RCB), 예상 분배금 19.8769센트 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMixgFBVV95cUxPNF9JWW5kZEttdXBHNkNzT0w3SUhMa2JfMGRvUVRBQXhBT1Z3VW5kWDZBOFdOSjBQU1A4bXAzaDZraEFYQzBRV0dpUkx6bVJDVnJuWWgyOHNPUmkzaDBVeEpWNE9lRkVJdWNRcmdFRi0ta011aFYxWDBzSjBMV3lRN2JWSGJzZWNxdjdva1ZMT1cycTkxZ2w0QjJpZUIzblREWXBwMHRXVHhrREJoMU85bXFkQkUwcEdGT1VxQkNoa2lnNFFPeFE?oc=5"
+    },
+    {
+      "id": "a2305d1b8910242004543b4eceb3fb037127b95111ceef03073faac4a2418092",
+      "title": "What Does Vanguard Global Value Equity Active ETF (ASX:VVLU) Reveal About Its Upcoming Distribution?",
+      "text": "제목 번역: 뱅가드 글로벌 가치주 액티브 ETF(ASX:VVLU)의 다가올 분배금은? (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMizwFBVV95cUxOMU9aVTNiQ000RTIycUMtV08xVHhxZF82N2VsUjVSZ2N5LWpPeVlETnpvcXdkNWZEeFlmc2RLQ0p5OXN4MDVKbUV4WjJra19oVjYzaU5KQXV1SkNiamFvNnlRdzJKUEdCcEp4dTNOQUZxWm42dlZHbmRROUVva0ktYmdmU1ptNlZYY3FjcVFpb1QxU3l1ek9IdUhRLTB6R3VjU0JMTThQN1E4NU9DQ1gtWXpwYTE5NVloa1NNbE9WQWJHZDFRdmxXTmlJNG53c2M?oc=5"
+    },
+    {
+      "id": "8121f5b07ab1fa74a9bdca65223947588215aee61493180913a718b8ca16b883",
+      "title": "How Does Vanguard Ethically Conscious Global Aggregate Bond Index (Hedged) ETF (ASX:VEFI) Outline Its January Distribution?",
+      "text": "제목 번역: 뱅가드 윤리적 글로벌 종합채권 지수 환헤지 ETF(ASX:VEFI)의 1월 분배 안내는? (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxQUmhRQnh3NGo3UTljdWJuZHlsYnpnTl9vMWpscjdseFZLM1dZX0t4YkR6NWcxMVZoU2hRSGlpT2x3MXdIQmpaWW9IcGpic2g0U3RmMlVWT2NJNU1iS3hBb1RUQVhXWllnaE4tUjF6MVVnX3lTUS04NUFuOTFJZnh4Q21pMTUxLTZ1QmZkOUUxSGxZOEVuT1Z0N3dRdDIzNTdLcE1lOS1ISHRMV1ZpOHd6VWRUOVpzNjAwT3JRc3AtLWQ4VFdza2ZyUHJTcC1OLWQwaXlFWUM4LUJBQXVLeExITjdNX2JZRGY5bHlV?oc=5"
+    },
+    {
+      "id": "4c561552916d01af964839a5b285f1edc1b29f7f4ee51a7d3130efc947b253c8",
+      "title": "Russell Investments Semi-Government Bond ETF (ASX:RSM) Estimates 18.3998 Cent Payout",
+      "text": "제목 번역: Russell Investments 준정부채 ETF(ASX:RSM), 예상 분배금 18.3998센트 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMixAFBVV95cUxOQWdzVGtjazdlMHlGdHYzaW5uSUJhbmhkS1I2ZkxwWXdZLTVMRVRKVnFES25pOGc4VGM0clZIV3NpbEhrM0QzUW53SjlWcS1uTTBNTjhHWWRxX1djTTNKTk04dkIwaDUwTGVwMHpWcXluQlVFTnZaelljVmdKZ08zM0xONVo5NnFKSElHcVJIZm5SS3pRZ0NLLWttdDZjQnkydUlPNFZqSzl5cWRjVmhWWV9SQU1xUFBhSEdjX3dGQTZqbGlm?oc=5"
+    },
+    {
+      "id": "3fb2810ca78443e9d8e5bb4600ca1ab57b917ddf87e0fdb6a65dec772183e69e",
+      "title": "How Does Betashares Australian Government Bond ETF (ASX:AGVT) Provide Government Bond Exposure?",
+      "text": "제목 번역: Betashares 호주 국채 ETF(ASX:AGVT)의 국채 투자 방식은? (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxQalN6ZlhCbUh1UUJYdkloSGJZMmRpR05ROXhVV3ByY1U3YkY0Q1dxSDc1Y3pOTER3UHk1OEtiM1pwbnNUY1pGMVVpYWFtcnRVV1g0Zms0U0pTbGN1NG85STJjZ3JvVDhxbHdDQ3pKZDYwQUVEMEs5NGJBYjVYVkxvVGVITGYyOF9jZU9BZEJiYjJTTmJUTFpTcUNueXlOU0YzZHZVSDV2Ulg3c19BQTBkb0NhWHNNalBYZFc5cE9jcmlFQTlQODFxcUtRSlpwLTd5dkcw?oc=5"
+    },
+    {
+      "id": "e8316ac0d78711d73fe7d78259942945cb09fb2f605661cd315943a6a5f79bfe",
+      "title": "30. What Does State Street SPDR MSCI Australia Select High Dividend Yield ETF (ASX:SYI) Offer Through Its Income-Focused Portfolio?",
+      "text": "제목 번역: 30. State Street SPDR MSCI 호주 셀렉트 고배당 ETF(ASX:SYI)의 인컴 중심 포트폴리오가 제공하는 것은? (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiggJBVV95cUxOZ3pvSUhxT1NWTjRBOE5YbmZ3Y25yQmVmR3d2bVI0M3N4QjhIWHhXU0QyRy1QVUtraWJzSjBHQjRuU1p4YmFaRjducGVGb0ZIbU1vWDF5S0xnR0cwcjdqRWN4anpiS0hXTy04TjdpbHBhM21rMFJScmUySUh4WWVZc294NkVQalE5Q3FqU0lFM1lDSTBBR2dyX19vSFhpdWF5Yk16b1R5Nl9aRTVWZi1DNmRkZ1FZLXplQVY0QjZXZUpLdllXWVkyU3psekEyZjlBOXo5ZmpmQ0p2Y0p2MzBMY3hmZU42amRQOVNzdnB2NHBlVlVSMUJqT0ZOUjdKd2hzaGc?oc=5"
+    },
+    {
+      "id": "24b082aa464dbf6640c19c4ab1395f7d76505c249e5f656ad3fe017cd8d6c741",
+      "title": "How Much Is Vanguard Australian Floating Rate Bond Index ETF (ASX:VFLT) Expected to Distribute in January 2027?",
+      "text": "제목 번역: 뱅가드 호주 변동금리채 지수 ETF(ASX:VFLT)의 2027년 1월 예상 분배금은? (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxNbHp4TVNta2JoU0ZabURNWHBBMDZ2N2t1TXBfWGhYOG84OTR1SlVBTlpRdndOZFJWdGY2SzlHaVFkSEhYbUVmVnQ0SFZvVTVOZTJvTFpsbkJQcm5oYUVUVmh5X2Q2QzhPRnItQkk5MGRnbVJyeWVZcXdvTnRTMkZsVWhMYWJRNHlRRVRDNFBTbHpJaVBMWWl3QjJCQW5VTHE0Y2ZqUG9WU0lmdkZnZ3FoN0xsMXh4eDNZWFJ6SkZFNWZMa1A2akpWTkdLWExmMDc3a2xDN2hkTzVwSVh0cmc?oc=5"
+    },
+    {
+      "id": "36e6fd91603a7b2234326504ae75eca9c1854af0afc7acd5ea124364b3e543e6",
+      "title": "SGX-listed ETFs book inflows of $11.2b, surging past 2025’s total as AUM hits $18.7b",
+      "text": "제목 번역: 싱가포르거래소 상장 ETF 유입 112억 달러로 2025년 연간 규모 추월…운용자산 187억 달러 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxQTEtnb2VBcV9NWTktcHhSaWFhMVIwNmtWanVZNnV6SDZ1TGtJWmVWOXdFa3IzaWllUmwybzZQZ1JxWl81ZlNRM21sSThOMXlnMjRvWVFSY1dQQ3YySS1ZMXB0WG04bXpLOWJpZXl5Z2NPWndlWG0tOXhlY085ajJLX2JocWtVMzRCaVU2SjZJdDNycEV3Wjl1cVEzQmdDMDVNeHNnd2Q0U1ZtVTlSbHJZd0RhZEtsNlk0OHZETkxFeDhUWUtXZzZxNw?oc=5"
+    },
+    {
+      "id": "a1c770600b64392ecdf5a0f9bd8c40eb08d6cfe7cbc6fd1ad9bfad6f2fbb3b82",
+      "title": "How Vanguard Conservative Income ETF Portfolio (TSX:VCIP) Ends Its Year: A Small Cheque and a Bigger Gain on Paper",
+      "text": "제목 번역: 뱅가드 보수적 인컴 ETF 포트폴리오(TSX:VCIP)의 연말: 소액 분배금과 더 큰 평가이익 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxPQ3Vxalc5a0trUDlLeldkWW1qZzBzNzFwWFFWVzdzMWdvV0tzaGxaX1hFanVNR2pkVW55S191b0RzY084bXVKMkFiYndqYUhCSzZmMnpBeUpNMGFWTEZoeGFPMzRYaF8tVm9MaXZmNy00MmszMEVhRlVnVFlQTC1naVVNS216VmZDTmF4U2xQLW9MNDNVYUlBU2FoQnpaUEhiMHRHRlcwc0tRV29WX2hfN2ctUTBsZTRNb3VoT3R4elFEWHMtcmpRM05XUnUzanIwM29KaENJRUJqUDgyTUJsa2h5VVZyOTljZldRWg?oc=5"
+    },
+    {
+      "id": "abe04e37201ceab231deaef1117ddc9355e0d65217f379baa4306a9ade974de9",
+      "title": "How Does iShares Core MSCI World ex Australia ESG (AUD Hedged) ETF (ASX:IHWL) Combine Global Equity Exposure With Currency Hedging?",
+      "text": "제목 번역: iShares 코어 MSCI 호주 제외 세계 ESG 호주달러 환헤지 ETF(ASX:IHWL)의 글로벌 주식·환헤지 결합 방식은? (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMigAJBVV95cUxNRHZPSEpLNEZpWVRPS2RvMFJXYms5eTlwZjJhNlBOTmE1a1Z2b09PcXc3RUt1ZFA3WEZFNXFWT0tsRXphaGQ4Ni1VNGxENVB6d3Qwa21XSk8wLTVhemlTRUVxVThRT2xWVlQwYXNjVzZWa1BicXZOcEVzOVNPY1F5ZzV6eXIwRnhLS2JGRENHbTBZV1J2UmdqQS1oNDRqYnVlUnBUQ1dpbmdtR205eHlnTW82bDZqMF80TS1oeTJOY2NRN2VKOGRlem90VXRqTldDQ0NhcGhwa0tvaWJXYVpxU3FWdW9BZ01FN3F6WVhVaXZJSERyRjFETF9nc3NBak1t?oc=5"
+    },
+    {
+      "id": "045dc288d7c5211b92f87fcb417745194c32d4b8df98004521eac584cbaca20b",
+      "title": "How Does State Street SPDR S&P/ASX 200 ESG ETF (ASX:E200) Integrate ESG Criteria Into Australian Equity Exposure?",
+      "text": "제목 번역: State Street SPDR S&P/ASX 200 ESG ETF(ASX:E200)는 호주 주식 투자에 ESG 기준을 어떻게 반영하나? (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxNX18yUGRRZlVvYkN6UU9UeTByTkFoci14TTVTX0ZmdEYtV2dMbkpyNFVrdXEwUTU3T21UbFhYcHhBSV9Wc0RYM2g1UkdCVDh2Zmt0a1RGWkdDNEN3bnBzVDl0dmNWeWhJRmdCLTFmcmJ3OFFERHpTR0NBWG81Ymc2SmFOeHIteGluS0EyVGpSalpfUXMtVlo2dllZQmF5VWdiXzNQU2l5RmxZMzV5NkMzZ0tkeTJ0TUM2cWdiRmFWUjZsYWJzdnFpUU52MHhQc0ZCOUhXeWtreXY0SW1ycEJZZEFpUlFqVWRw?oc=5"
+    },
+    {
+      "id": "579e1a64d565b36776226842e3af57d8aee81340b25e4926bd9aaa40b5e28309",
+      "title": "DBS Now Lets You Buy Gold From 1 Gram. How Does It Compare With Gold ETFs And Bullion?",
+      "text": "제목 번역: DBS, 금 1그램부터 매수 허용…금 ETF·실물 금과 비교하면? (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMisgFBVV95cUxON0VMMDd5WlJWSVlOTjBjRmtoYnJaSG1aTm4xSVcxVmViaC1WbF9kY0ZqZnNDSkdnUGZmVHZXRmc2QkI5QzhqN0xOYnJXVTV1b2ZuWUdSRzhtVTJZVTR4RlRnSk1SbTY0akcwZmwydTBpcW9IRVB0UVVCY2VzZm1qU2psUzdkQWpRSlNsaGdWSng4ajJqcG9Yak8zUlIxaGlmTHBGS2J6ZjVTN2hFRUNxUS1n?oc=5"
+    },
+    {
+      "id": "5c9efc509d0fbd2bd245ce58acd2519592418dd18a79f654910ae01af72ac120",
+      "title": "XBI, ALKS, TWST, ORKA: ETF Inflow Alert",
+      "text": "제목 번역: ETF 자금 유입 포착 — XBI, ALKS, TWST, ORKA (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBQLU1jRThrTXJiVVNJS21kanNzOTVtSmEzcG02bkJjR1Z5Zm93TkpGRDctTF9TUUhEekJtNU9fUEVGVk5LU1hMTGFlcTV0amhYYkoyQW12RU5vZUpSalN2S3dQa3Z2MEMyRTY1VDZaY1EzYVRxM2c?oc=5"
+    },
+    {
+      "id": "54a05fe60736ad19aa410625e53bace18185b5e9f7e2e691c8468445c8d6371d",
+      "title": "What Holders of This Enhanced Dividend Income ETF Should Watch Before Counting on the Next Monthly Check",
+      "text": "제목 번역: 이 강화형 배당 인컴 ETF 보유자가 다음 월분배금을 기대하기 전 확인할 사항 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxOam0yZC04bjZYVkcxS1V6RjFEZGhwaWV4UVR5VjVCYmRUQ3ZmMVU1ZjdNd0taanZlZ0FsQTlQalJ2R283THlmWXNJYmpSZVVkRkREVi02TkJPN3ZYajJILUtWYlp5ZWVBUkZNMVBhMzFVZ1lnMXNLSmZPYkFnZm5PMWJYUVYtUWVJQy1ncUNVaHo0dVBhckE4Z1YwTDhRTjRwdTJEVkJiWks0X2I4aGpQNi1ReERYUk1vMnhXSlZ3Z3FmaDRjNjRtbWlYV2g2bUJfMUhoYWZaVzBxSU5EUlZ5aXN0QXd6a0U?oc=5"
+    },
+    {
+      "id": "61431fe330af48302edfe6a20393b49e401ca9d9d89c90522e02e959ba86f05e",
+      "title": "Does Invesco’s SPHD ETF Really Protect A Stock Portfolio?",
+      "text": "제목 번역: Invesco SPHD ETF는 주식 포트폴리오를 실제로 보호할까? (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNTmhlXzVWVjl4ZU1xMmZ5TmI1YmdTWUo1RlBxWm9sQW1veXdQZWNlUDlDZ0x5Z21wTFBXcFJTLUViWlBsTnIwTHV1Y3loMkIwWlR4WHJsdWR2bHI2UTFZYktqcmNscENMXzlHVzFZSGJ3TFN0WjBSN0NDcVV3ZTNwWG0zY0dfWmFLUWs3a0NVZldYVTZMdjJFckZsXzRLNnRocGJZOUN4MlI4T0tJWXk4ZzRxTjNDM2lQ?oc=5"
+    },
+    {
+      "id": "069de577c84445702e279177d823d923c660f8a22edf29053d631f20bc7a752c",
+      "title": "SCHD Dividend Growth Slowing Despite a 26% Rally: Is VIG a Better Dividend ETF for 2027?",
+      "text": "제목 번역: SCHD, 26% 상승에도 배당성장 둔화…2027년에는 VIG가 더 나은 배당 ETF일까? (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxNQjA2MWIyT2NzZFpGM280LUJndnhFUTl2OGIzUFRLdEQzU1BxRTFfLU9XSXUtQjk5Zl83ZF91bng2QVJaLUdQeGdOWGs0MzVRbWZwWXR2MkN6enNkU0lBZEFHclFvQ0NPSDRzeG9yMnNQbkRNVS1lY0pjeDk0TklXYTVEX1FZU25uYXhMUmNucUVNUGZEX0pCaU00OGdUSjhZZVZFelp6emducE5CNmpiSTcxVklUU0t2WTdKUHZ5eEEtNjJpMEZqb3pvMVF5VGR1TGNMZFE5U0ZUc1AzTkE?oc=5"
+    },
+    {
+      "id": "c834e234edd99e789064ef5895b2224484db057b18c9fe740c1c151b9f6e8e9d",
+      "title": "ACWX, YMM, BVN, FIVE: ETF Inflow Alert",
+      "text": "제목 번역: ETF 자금 유입 포착 — ACWX, YMM, BVN, FIVE (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMidEFVX3lxTE5HdHp3QU1oUnFRU0NGWndFSWQ1S0d5RHc1NVp2UXhzUVFHbDVteS12dUJ4Z2NvV19kRHIxY0tFLWJQUDJDNWV3RzQ1NXdULWIwY2NrYndpcE5GSF9ndEFhbEdMdWRaSXI1Yl9vREJhOW1jTldz?oc=5"
+    },
+    {
+      "id": "b94fad4d0160970e03c6388fe2f9aa290d91bab03880ba55d444d63a83fb9fee",
+      "title": "Notable ETF Outflow Detected - EWP",
+      "text": "제목 번역: 눈에 띄는 ETF 자금 유출 포착 — EWP (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMidEFVX3lxTE45VU96dUhXd0hlRVlmTjhENXJYMDFlblVnWWtWSF9mQ0tPS3BMdThPMTE4RVdaRllCQW9FdEFaWk5CaXBoMV9PTzNiYUQwcVd1Q1ZveGRCUjkxRW1fTTRFd0tXVWRCaVo1OHFkOVRKcUdhcTZt?oc=5"
+    },
+    {
+      "id": "8939175c62cba9aec0b38eb7c8e65b9d0f1bd9be334ce2b3df95e6eccf79d30e",
+      "title": "State Street Health Care Select Sector SPDR ETF Experiences Big Inflow",
+      "text": "제목 번역: State Street 헬스케어 셀렉트 섹터 SPDR ETF에 대규모 자금 유입 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMipwFBVV95cUxONWpKYm1WWWZNd3hoY1RLenJ3NW1VLUxRVXFZRkxrTHlOS25SeXROeVVhTWNDR2dUWGZTNFIxaTFfTGUzZl9PMDNLbHlqXzRWQmJqZklUS2NIQjFNYlNuMGZhWmxDZkgyNk11Uk1tUEFSWnllNXRFREp1M0hEd1BXdV9GUjVqQUFiOVdzdGgyS1ZISVQ3TVFvODcxMWRKQm1vVUJUcUxubw?oc=5"
+    },
+    {
+      "id": "d054424c6460e7a0f71bc98d683d168687e1f9d134c7ca74bcd1e5b1df0f7d4b",
+      "title": "SPXL, PLTR, CRWD, AMGN: Large Inflows Detected at ETF",
+      "text": "제목 번역: ETF 대규모 자금 유입 포착 — SPXL, PLTR, CRWD, AMGN (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMihAFBVV95cUxPNkNESElrWXNRaGgxZkI0TTRBUThiQlBoVE0wRFJEazVEdFdNM1loSnl0T0Z4cExBOG9ZbzZUeGtMSGVjZnQ3TkNXaGMzczh0YmdfSVlMT3hsREdEaE42WXZsOHNpcnNkOEUwcF9mSmw1VEZ1VzJxZUhyN3FYTWRiN0lsODQ?oc=5"
+    },
+    {
+      "id": "4440f444b03c8bc699a387743d42d4c51394367b2faf2ef03350300e1df7c6a3",
+      "title": "Noteworthy ETF Outflows: PICK, STLD, RS, AA",
+      "text": "제목 번역: 주목할 ETF 자금 유출 — PICK, STLD, RS, AA (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMie0FVX3lxTFBZcVFTV3J1Tmd5VjB3SHZjbHVwOTdsX0tJZkR6Nm1ra2RHZGZmQTdyLVp0OGtudUwwV0FzYllfSlpJVkZ0UTBDVWNQWVc2bms1cUplWG9FaE1KaXgzRkU5SzlMU2lSZXNwVlh2eWhhUkNYa1FZc01IVGxZTQ?oc=5"
+    },
+    {
+      "id": "ecec4daf6ffa94cb5ff1d11e9f12745b2ac86b8aae2b2c2990c48b2d95cca356",
+      "title": "XOP, PBF, TPL, DINO: Large Outflows Detected at ETF",
+      "text": "제목 번역: ETF 대규모 자금 유출 포착 — XOP, PBF, TPL, DINO (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNXzdhNHVKMU1JLThTU0NxUnhhR2NVMDFnNlg5cWJ6NkREdGxpQ05neVFQVFJWaVNBUzh1VE1NcmpQRS0tQzg1ODBEVjZVYTJXTW1hbVFoQmpPV2RmT0REU1ZCZlFBRHJaWWROSVBPS3JfVzROek04MEZjenhHMlBqUzF3?oc=5"
+    },
+    {
+      "id": "888aeb68380d72e0a739039bf5e54794da38c273b33e5749941c716029654f3a",
+      "title": "Innovator U.S. Equity Accelerated 9 Buffer ETF - April: What Investors Should Watch as ETF Demand and Market Volatility Shift",
+      "text": "제목 번역: Innovator 미국 주식 Accelerated 9 Buffer ETF 4월형: ETF 수요·변동성 변화 속 확인할 사항 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi-gFBVV95cUxQMTB6VS14YnQ0c0p6ZmNoUjlOT0lhUmg5V2h0WVhhaDV2WDJYWVRMVHAwM2tORVdYcURRSDdNSTdYSnM5U0MwRXA0YjVaaVVIeVpYTHpUSU8wdEtWdk8xZEV5Rmd4TDBzU2pwRVZQZFNrZlpXTllJeXRQblVXVjBNVXpSSFRLc3o3RTYwYzhTUTVqMW9zc1RUQkFZeTVlT0hzTzRqckdNdGJQZnBNcUlHUVBnUmNwOGdTNHNTS1lVSFBXWTRfRXR1Q2t6VGxRdXRQZDEyaHhUaVp4Zm9GdHBLcHpKNlZ3RXJpclFGUHFwZElCNjZadFR6ZTdn?oc=5"
+    },
+    {
+      "id": "997b891b0265dc92bdde267c4c2313790a496bb69b710c979a31a1edcbed7b58",
+      "title": "Secret Santa’s ETF Picks: 4 Funds to Ride Wall Street’s Christmas Rally - State Street SPDR S&P 500 ETF T",
+      "text": "제목 번역: 시크릿 산타의 ETF 선택: 월가 성탄 랠리에 투자할 펀드 4종 — State Street SPDR S&P 500 ETF…원제목 뒷부분 잘림 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxNd21kbE41MDBHZ3BJMHhyVk5PX2c5ZzBmUWpySE81YkNndHZfVFlZamE2NXdOb0tvWm16NWlRNTR5MVVfZUFSZXhDR25sNzMwcDJ2Q0ltYWtGMFJaaUZxVFZSY0lJTVpRNEFFM01aYk90b2ZWY3hyVm9FcXBJMXllbjI3SjN6aV95eHBMbU41VXRDRXdPMXRhXzh3SlBNcGxITUVwZnJMMGNEM3NIWFBxSE5naEhtTVhVVmxCd0xMOTV4UkZTMlM0MHlxNzhOR1RhVXhpQVFXcFQ?oc=5"
+    },
+    {
+      "id": "32e5dfb676819ee1f645ac85aaff59823491f8a4e57b2d4812c2bbdf8fa2b3ac",
+      "title": "FT Vest U.S. Equity Enhance & Moderate Buffer ETF - December: What Investors Should Watch as ETF Demand and Market Volatility Shift",
+      "text": "제목 번역: FT Vest 미국 주식 Enhance & Moderate Buffer ETF 12월형: ETF 수요·변동성 변화 속 확인할 사항 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi_wFBVV95cUxQN3FTZHQ4SUVtaXY2N0hiSFNwU2d0VDlDX1RISXRYRGVpSERCd3pOR0RoOEtzVU1aVHdmdXJyR1JYUzRUQlNmWGJMbFlsUkxuY3lBNDdWazBQenBzNEFPc19RWFNUX0ZteFRxalM5cFhla2xaN3oxQi1qQWE5WXhoNW14bTdCT2dicnBaeHFzOFhnRGZhOTN5OXNZQ1VBVmI4UktxNGpUeDluZ0hZd3VZMF84eDc4dm9jRG13dTYwTXBjT2xEa0lRMXFGTjVWRHFrclZGOGl0ZkQxQjIzZlM5bWFXUF85UnpScUdKdTk4MDlKNGUwVDc5d0d4N3dnYjQ?oc=5"
+    },
+    {
+      "id": "25bea71a8dc1b568b7e6b05b34eeb7ecdd857761f5ee3b3c328f892ab8ac657e",
+      "title": "Global ETF inflows hit record $317bn despite market sell-off",
+      "text": "제목 번역: 시장 매도세에도 글로벌 ETF 유입 3,170억 달러로 사상 최대 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOLUl0SmYwbG1fcFBDNml3UzZmejE0dldXTDRCR19WMzlNZmVmSDZIZU05TWI2QklGcFYwb09GMXNkeml3c3JtSk0wWVdDMkNNd2w3RHBkWVdtTEMzTjlOQlBjdnVHM2t2LXZCd3lrcGItRUd5OWhZTHhTWE1JWTk5U2haQmZvQVhValFWWUZJeDEzTmdURV9GbllmSnlwenM?oc=5"
+    },
+    {
+      "id": "848bfdfe7da1394e83bc77b905bbd52aafdcd8e696eea9dae0ccf6cca9a7aad6",
+      "title": "Global X Enhanced All-in-one Commodity Producers Equity Covered Call ETF",
+      "text": "제목 번역: Global X 강화형 올인원 원자재 생산기업 주식 커버드콜 ETF (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiUkFVX3lxTFB5MUx1aVhiQVNFN1VEU3BuTzliVFljb1FpMWdvTWx5b1QzclRRYlRMZFFNQ0ZCUE5HR1BvcExhdlJWcDdPN0ZBaUlOenAxalJQcmc?oc=5"
+    },
+    {
+      "id": "3a90da000780c09e841ae4c67b38893e4bd663507c8d57fc60fb28709960c0ae",
+      "title": "Global X Enhanced All-in-one Commodity Producers Equity Covered Call ETF",
+      "text": "제목 번역: Global X 강화형 올인원 원자재 생산기업 주식 커버드콜 ETF (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE01Vkw1QXktUWlDNW84RlFTSGh2ajlWbWUtUFRBX05uX1ppd3VIUmMtczNjWHJNTDVBS2V3U0lzOUI3ZFQ1SHVxZzBBYzg?oc=5"
+    },
+    {
+      "id": "356230a463d49d82b8478663f6ab5d18d93a595aafa141ee4a199cdd67fa5623",
+      "title": "Vanguard S&P 500 ETF (VOO) Stock Price & News",
+      "text": "제목 번역: 뱅가드 S&P 500 ETF(VOO) 주가·뉴스 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE90WGZSS3M1bl93dE5IaFAyc19kM1dxLWpZaklVUFM1eE5qMzVsNkVRbEhOUFQ3Q0E3RjNxbHJlb2VFNl9MQ0RXZ0h3?oc=5"
+    },
+    {
+      "id": "ff03a81bd57a11ba62315235ad05816da803335430b7fd042d76f3e7bcc46281",
+      "title": "The Final Frontier: 3 Space ETFs for 2027 and Beyond",
+      "text": "제목 번역: 최후의 개척지: 2027년 이후를 위한 우주 ETF 3종 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxNWk9kRUZjd1JYVVNoOE4tR2pqS0tyQXpfU19NSGZ0MVdKcU9MckI1X19GRTBzWW8yaEVJWjh0eFRPcFN1UWVWUGlVVDRDX1p3Qjl6UjVSQmp1UHl2ZnlZc1NCZm1kUF9XZ3pKU01yTjliX3h1dHdRTzRGMnBLMHF0Q21vSEVOajhTV1JidEVpOExDMlM0WlRXWmpQaUdJbGhEd3l6elBSUGRKSlhobTYxSjhybnRWSVg3cjJPVVhOSXZQTHlBUWFjV1pkRTM4d2cwTGc?oc=5"
+    },
+    {
+      "id": "9b8a6ba103b4cde9fe3c3f5c97c6f36ed8d2f383806769bf7517b8646af1094c",
+      "title": "Is It Worth Buying a Silver ETF? What You Own, What You Pay and What You Give Up",
+      "text": "제목 번역: 은 ETF를 살 가치가 있을까? 보유 자산·비용·포기하는 요소 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQS084dkhUQWZmcjJfRmExYXRQNlZ3WkZJc3pVMmdTektYbTY2OXlKVzJ4U0thZFlwbjIxWGVTajBOb0plZWZXVWthSjBsR0xoRjRIRFhxT1JSV0d5elA5c244UUVDeHdVaUpfZjUyT2IxTU9qRmYyWFFLRjlYSFo4VDJBSS1zQ2hncll0TkU0WVR3djE2OGQ5UGNYVWozbVQybG5ZdndFTU0?oc=5"
+    },
+    {
+      "id": "7ed6e8b119265c9adc4b12379c9b50327359d610593ee1626c95363f1cc734ef",
+      "title": "Treasuries Pay 5% and SCHD Yields 2.98%. Why Own the Dividend ETF?",
+      "text": "제목 번역: 미 국채 5%·SCHD 수익률(yield) 2.98%…배당 ETF를 보유하는 이유는? (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMikwFBVV95cUxNMGxJMXZzblBFWDViQnBENF9LcmNOYTE0bjRTVFNiNnFEQW5FejRxdHU3aU96TzltMlhoSGJlcVkzNklKYW95bFNyVGhrY0Q1Vk9lLTFlbTZiUm1pcVBYd2hMTkZjQjB3UVpISTdmUUxKNWlCejZYWTBwSlZrR2Q2SDltTVNnbjdIbVBOQzBaZm83Rnc?oc=5"
+    },
+    {
+      "id": "7318e0c4a186a1a93058840a22246b457a571ec4c93e59a792202f4a3a68a0a6",
+      "title": "My End-of-2027 Price Estimate for Schwab's Dividend ETF After Its Big 2026 Gain",
+      "text": "제목 번역: 2026년 크게 오른 슈왑 배당 ETF에 대한 필자의 2027년 말 가격 전망 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPWE9VUjNZZXFXNTFoRHk2ek00X0hEVmowcV94S2JHdjJUWkNvT1k4SDFSVFJlSFFzUG92N2JpWkwwZGlPLTVXakU3Vno3dldtZUFJSlRwZFNSVTNpd3J1c2l0SXpNRjI4MnVBVHdmWGFjcHl1RWN3OTBDeExDTU9YZw?oc=5"
+    },
+    {
+      "id": "fdb95809e09579a6efb7598b09f5a2e46950136cad6cbbda19eb82f5de896093",
+      "title": "ETF Market to Reach USD 37.70 Trillion by 2031, Supported by Low-Cost Investing, Digital Distribution and Expanding ETF Strategies, Says Mordor Intelligence",
+      "text": "제목 번역: Mordor Intelligence: 저비용 투자·디지털 유통·전략 확대에 ETF 시장 2031년 37조7,000억 미국달러 전망 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiugJBVV95cUxPYUlBVnpCeERaXzZpdnRNbnJVRVFyZ3k3YkJyaUJVNy1pWWZIQzFFWmtyeENMRlZNTkNGaWRZeHF3YVpDQUFSRFBrR3k0YVIzLUtVWlQ1aGI1aWtOOWUtTmY1MmdvbzJXNFFZd2ZQLXNzVzcyNl9vZy11ZHhNRW9rQTZHNmJGQkVrMEFZbWItanZDb2hZU3lUYnB0RWZSQjdCV081RDc5UFkzcXJ1QVZQY1gtNE9SS1FTa1lUXzVfbHRfZE5VSmdiWU9VTHREcGxZcUtteXRhNFZPNHU1ZHd6Ymh2d054SkxPbGdvN09ieGV5dFF0dDE3TDU3M3ZSc01UVUo1aG8zS1J5LWFIWWlkaGk1TjBhU0NsekhHcXp6QlRneVFaWTI3cm9DSDdqcEYycWx3X1JnMDVfZw?oc=5"
+    },
+    {
+      "id": "5410ecaa986eb12a0fe8ff27068cec96d93f3c0c2480f3517913c28b351d69b8",
+      "title": "The Final Frontier: 3 Space ETFs for 2027 and Beyond",
+      "text": "제목 번역: 최후의 개척지: 2027년 이후를 위한 우주 ETF 3종 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxPTVYtUzRuUlp3Sy01SjJKODE4T0tDMVU1T0dfcGxQLTNOUGhhcXhQbmpGTjcxMjVqVWtVTlJpN1pwN2EzZ1YzbXJKTW5hZk82T1FNdkpGbVpaXzdBNERORjdaRWJ4M0p1dVhkOE9sNDhOOThNa3dGZTlsaDFaZmNYbk1pNXdJdEFkTEs3RXdDQW9JZlFuVlVSY2ZkZmpVdFBKUzBxYmNZRGoxWmpacVB5U0oyTmFfb3pobXJZekZEVllKUEp0UDJpRmVLN2FzWmRX?oc=5"
+    },
+    {
+      "id": "d26b15d53c98a1709ac1bd67f80cbabe10b76e2bb48fe1795757d40f44680c51",
+      "title": "VIG Pays Quarterly. WisdomTree's $16 Billion Dividend Growth ETF Pays Every Month and Has Averaged About 12.5% a Year Since 2013",
+      "text": "제목 번역: 분기 분배 VIG와 달리 160억 달러 규모 WisdomTree 배당성장 ETF는 월분배…2013년 이후 연평균 약 12.5% (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiggJBVV95cUxPNVRBaFVLMVpkRno3LTZEOFFnbUNuRFZFTlBac0QwUHd4ajI2MGpKTktRd2lzaXZ1RDhyLUpkY3BTZjdYbjlaeS16QmNWaHgyY3JGZG83M2M2UkhHT05xWWttVjRiangxcFFub2xwX0VsYXVrSVAwV21JbWFxT2hXM19lM0pWZWd6LWdzNW1hLU9EazJFbXB2VWNfYXRzYUVQZy1iQ19mUkcwT1ozOUFQWHBkVEp1ZmJLVGRMZ2lnTzFrWnlnbHpsVDFGbVZIbkVvSkpGQWlVMHZlOU5DWC04WW9nZEpJSlRycFFlZHBpOEM4eUhkc1g3V1BBNklOdGlHMVE?oc=5"
+    },
+    {
+      "id": "dcba416c513e3bc7ddb063d02f8f09c605685934c80f54e15e7920ad49dcaacc",
+      "title": "Harbor Emerging Markets Select ETF Q3 2026 Commentary (EMES)",
+      "text": "제목 번역: Harbor 신흥국 셀렉트 ETF의 2026년 3분기 코멘트(EMES) (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMimgFBVV95cUxNeWFqTmh5X01lNVJISjh6YV9peVVTM1RjRXlSdEpHbnpwZkVNb3BXSFktaC1VVjRuR0JWa21nT21IbGY3MGg5aXJTMnpWbjJPRVZnTnVzaFctX180Rmg5ei1VcmUzanVsT0ZGMHFCWHlkbEpIMFlOaFl6MXFFZ0w1cEJNMGJvM21KSWxVeVlPRVFXa09JcVFQVnZR?oc=5"
+    },
+    {
+      "id": "7e148d606c044e0ca6e54ec7b4ff49b9e0b3c46ca015fe73bfb7c184f13b6b35",
+      "title": "3 ETFs I'm Buying in 2027 and Holding for the Next 20 Years",
+      "text": "제목 번역: 필자가 2027년 매수해 향후 20년 보유하려는 ETF 3종 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxNcUtqVFZuaGtJdjdwNGNzcWYyRXVRT01hUkJ3UGs3SFB6Y0xHcUIxT3pLb2d4dk41R3FwanhnTFdBNkNmcC1kMWwtMUJkX05SYVBmcFFycENQZFo3NFZmeDhiZ0hmOTlsUjY0cU1KNEU2Y1JtSWN6ZVc2dnFQLXJ6cGlTVDBDVElNcFdnclEyNldJRGFDczRweVZTWUJldmpXeW9MUDF6UVl4X21sN0lSNHhESzZsRUlvQ0I4Zm03STBhVUZpNjdYbnUwTTBDd1ZOR09XXzZMRjZnZElQYzdv?oc=5"
+    },
+    {
+      "id": "63c46e5e20b3007e20e753fb54dc272eaa918c2c10f6422aa99f9dce6373e6e5",
+      "title": "BMO High Yield US Corporate Bond Hedged to CAD Index ETF (ZHY) Dividend Yield 2027 & History",
+      "text": "제목 번역: BMO 미국 하이일드 회사채 캐나다달러 환헤지 지수 ETF(ZHY)의 2027년 배당수익률·이력 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1mQ28yTmt5b3N5cm9PSzBfa0pWNi1lNzB6bTRtTFlCUWFqUkx2UHJ2eG1ZRi02blZpUE51ZWFNVnpDUmtZeTNTNVpiOE9sanlLZU5JNXkwbEFFR20wenotNQ?oc=5"
+    },
+    {
+      "id": "3f649715ced1f3b856e06cd83fdc299a9ce38c41f3d57b2d7274b0f7fde8b2b2",
+      "title": "Vanguard All-World ETF: €838.7 Million Weekly Inflow Outshines a Thin Holiday Tape",
+      "text": "제목 번역: 뱅가드 전세계 ETF: 한산한 휴일 거래 속 주간 8억3,870만 유로 유입 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxPSWkwRVJGVHYzMngtcXcwV2I0Q1RxQzlXYzNhS0duOVo4RkdhY1BZWmhJREg1R2lSSmlZX3VVWE12T2R5RjZabGw1UlB0Ri1aMGN1dl9YRUhOQmlQVms1ZkY2UGVuU1pkbC1oLXFZY0N3TTRXWWZSZ0wwamU4VDNZWE5wTTVXRUROQlZ4MnhGV0pfbE1CRmdJMFZZWThMeWxERmVUY1NjSFlDajhURzRzN3VZeXhHM3BZUzF4R0VpMkg3S055MWpuQktrTlFPbVUxTFFFUW5SMjZmRWI1aEVLT21tUzJpR00?oc=5"
+    },
+    {
+      "id": "c18bfc903d58f8e0fe7354448c57cf63af4ca5ad8b962935b0711b94c2ceb1f2",
+      "title": "TCW Transform Systems ETF Q3 2026 Commentary (PWRD)",
+      "text": "제목 번역: TCW Transform Systems ETF의 2026년 3분기 코멘트(PWRD) (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMijgFBVV95cUxObTRIOTFlSkl3QWhaWGhTZjZLX3RHSlBSWmk0VlZrZzJrOHdCVGZ5WXhwUzllVVdaSXdUbXN3MWZ6NlNUNDhTOURvRFZBZlNsNUhSTTAxMnUyVlZfdlNJM2M4bUdCVmJsNW5nOVBNSWsydmRFc3JlR1pDT0p2SXUycHVjdExSamNLeUwzT0hR?oc=5"
+    },
+    {
+      "id": "73ed93c5a0436b6a7583acdfbd594dd955495b5970b07e734e133d7fbaba5be1",
+      "title": "Korean ETF Investors to Get Payouts on First Trading Day of New Year",
+      "text": "제목 번역: 한국 ETF 투자자, 새해 첫 거래일부터 분배금 수령 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPMS1IY1p2MVo0TnVBdV9QcVQ4dkRiZ0M1VlpuT0ZtMWltUTIwaHhDak5LQTdvXzkwdEdYVWJocWdJVVpYejVKWjM5RVVmSS1DR1dReXBPcGpXZ1B6OG90elYtdFFPZ1E5YVI2SVdMM2Jrdmk4Y3pkZlV4ekRMbXpqVGZ4NmFYTmRJRWdoVjc4b2MyclJEZE5HVGRiR2xnRFNwWlE?oc=5"
+    },
+    {
+      "id": "51e67c7c8a49d1a04aada79d6c90e3756e88ca99552cc990049793d525094196",
+      "title": "SCHD Doesn't Own Apple or Nvidia. Fidelity's High Dividend ETF Owns Both, Yields About 3% and Has Averaged Nearly 13% a Year Since 2016",
+      "text": "제목 번역: 애플·엔비디아가 없는 SCHD와 달리 Fidelity 고배당 ETF는 둘 다 편입…수익률(yield) 약 3%, 2016년 이후 연평균 수익률 약 13% (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMitwJBVV95cUxOcHIzbXdjMFJvMnZjSWRnYTJpY2J3bVlJalpHcDFTSzZBeXBmemhtVkIxb0VnRFZiZlVFZDk0TE5ySDMzNTFXWmlwcVNUR0RIMG1QYXF1WHNNV2EwTmd4bEZ0b3U4OWJIbFprY0wzUGhTdXRGUVRxQTdGZTNaUHJOaXFxT0VFUVJzTEZwQ25Ba3hFbkVFdlNmX2xpbmNxVkNBOVFGNFVCSk9XTmtWZ0NUeE85dXpTUFJfN1plVV9lc0dEQXRsYkpiSE1QWFowWGNxQU1Gd3NPR1k0QlNsaTFiMnEtMkV3VV85NzkzMWxsb3RpUzBWVnUxUnY5NUlsd2pFMzI4MkVDTGJzTF85Tzk1TlBjblFDQnBneDgzZlJkR002S2pzdEt1ekd3WDV3R2gzWU9ueTRpYw?oc=5"
+    },
+    {
+      "id": "b1afa9a891435e77448d779873846819a79e43bf06cf037faed51891be940066",
+      "title": "SCHD Doesn’t Own Apple or Nvidia. Fidelity’s High Dividend ETF Owns Both, Yields About 3% and Has Averaged Nearly 13% a Year Since 2016",
+      "text": "제목 번역: 애플·엔비디아가 없는 SCHD와 달리 Fidelity 고배당 ETF는 둘 다 편입…수익률(yield) 약 3%, 2016년 이후 연평균 수익률 약 13% (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiugJBVV95cUxNM0xFdnhDZktqenBkcFNhLTNNWWhxQVVlWnRPc0FQQVhNbWtvZTBaX25RUVJKdTRsUlRjUGVJZHBRSjFVeFotTTIzZWdlbDlzano3NS1aOXFxRy1mU3NvSVl3djE0ai1zLXAyVHJDa0ZNTVZxQTlYRGJYVEVZUDRkT0F6RThRU0dpVGp3UEh2eVpJbkVjczJMSm1qcTRnc2ZYM0g0MG5qb3pBRnZuT3JOdi1uVTlYb2dNWnpZY2FaRjRNT2M5czdCeFZ4Ym5aTzEyUzJzNUtOaXV1YllKQ3VzdGlNRDRFNGl0OWVuWWtZOGpVS3JJX2FNU2dMZlRzdFhXcklLU2hlODkzRW02UnF5Z1hnQUt4SU5kc2IzM3JKQ0EzanFvczJOYlBOWTZyLWFZUDRsWUs1am1Edw?oc=5"
+    },
+    {
+      "id": "725f10074702332764a27f48d6feb1b627497982c2aff8b9e428528f389091bd",
+      "title": "SCHD vs. DGRO: Which Dividend ETF Could Generate More Passive Income by 2036?",
+      "text": "제목 번역: SCHD와 DGRO: 2036년까지 더 많은 비근로소득을 창출할 배당 ETF는? (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMieEFVX3lxTFBuX1NpbURTUVZWRGRSU1dvSHVhOFdwNmtPWlJWUnh1QlhaRXZOUFJXcGQ3ZFNIczg3NmlkV1Yyd1dGU0lnX2Y1RGlabnBPQ29OSFRSektPR2xBUzZRME1pOGlsZEN5ajA4N3ZSSmtaNXlzYU9RS2ZPSg?oc=5"
+    },
+    {
+      "id": "cdca9831626f7d68523137b059ee1f320e0194270b926b4363aaecfd78449c23",
+      "title": "ETF Investing in Canada: Fees, Diversification and Product Selection",
+      "text": "제목 번역: 캐나다 ETF 투자: 보수·분산·상품 선택 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNbW5GR2t5QzZkTDBOQUhvelN6UklWS0xwN2dsbjg3QUk2eWxSQ1BKRlhRcXU4LW15UmdxU04tZEpjTm5aWUxscHd6d3JiVFZJdkNJV0lkN0VDa3JUWFNQbXAyaUNjc3hkVm9YbTExd0JSbkZfT0o0NlR3LWlEc0d5N1JWa2tqQ24tR2hXd2hndDBEbzBwcmhocjJEZUVidnoya200eDFEYnVVYklnaVR6WVNR?oc=5"
+    },
+    {
+      "id": "f85d9df894e863c6fd591ba83d9a8bf5207da0e79ddfb0099b30033140297adf",
+      "title": "Vanguard All-World ETF: Buyers Stepped In Before the Tariff Truce, and the Chip Fight Never Went Awa",
+      "text": "제목 번역: 뱅가드 전세계 ETF: 관세 휴전 전 유입된 매수세와 계속되는 반도체 갈등…원제목 뒷부분 잘림 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMigAJBVV95cUxNRGYxNGNzZUpETE1rd1dYTjJmYjUxX0ZYRTNoaU4zMElYZmRtOUNWakN4NUgzenlVTHlHbDY4dzZOdFJoU21aeDVSSnB6bUV2VXhrWkhIaC1uSng4UE11b2UxTHEzVXlQb1k1LVdsQ2YwNWxpX04zZmlKTFk5ZXJHdW5HSHNoSW1NanM5STI0NEgwS05qSGlGYktReFRKUFhEdmhIOGdIM3Y0VVQ2UGFlTU5aUktZNi1KZjNObGFWN25CSU5qeklsOVU0UkZZVmYzUVFkLXpNaE1pUXBjX0lmSmJWSU9oMGg0UXJtYk9UWnV3Zi0xQmFnYVRIUHQ0WDI0?oc=5"
+    },
+    {
+      "id": "75699e84147f3504b9e324ab826a0bc3ff5e7539ccc5324382308625067ad712",
+      "title": "SCHD ETF Had Its Best Performance in Years, But Faces a Real Test in 2027",
+      "text": "제목 번역: SCHD ETF, 수년 만의 최고 성과에도 2027년 진정한 시험대 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxPUmpIaEZiUlJ4V19JSHdlTlRQemFLOTNLbXlsVWEtaW1Bc29jY1NPSzV1c1cxVmF4NkluRzhIVEVUcVdMOGpkYVQ3c2FQejZKWnRNSWY2VEpJNVVMZ1hlODFNNzRsV0l5M1NOYTdVd0ZSMnh5N3lid1FibUpqUTRVc2ZtNW1Sc21LbHV6QzNiY3k5SFdhbFVqcHU1ZzFQWDVYdURaTmRXdVJ2X3VtcXZwOXdINVVEczFERXNPZE0wZDNmOXVLelZVNg?oc=5"
+    },
+    {
+      "id": "93ecba5833def6c3d8bf450e655775654ea048e7a0886d5d6bdb0934ad0cac10",
+      "title": "My Top 3 Dividend ETFs for 2027 for Investors Who Want Effortless Passive Income",
+      "text": "제목 번역: 손쉬운 비근로소득을 원하는 투자자를 위한 필자의 2027년 배당 ETF 상위 3종 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi-wFBVV95cUxQTmRHZDZvR2I2MS12Sm5kT0pGQXVseEEzaVFacTVrNVFwelVBZE9mS1l2NmQyTl9uaXZFZ0JGRkkxem9vVHBXRDIwb1A5WjV6OWRJQVRNeW0yUU5McGlLUzFWdEJCZ3ZWRThuRVI1NW1CUFBHMk45eG5lQzA4amNTMDRveDJ3SWpGVmprcXZhVURfdWpLZl9GQ2tpbmhHb2YwbHUwQm15azF3S3U5ckZCMDVDWl9zVEc3aDl5QU00WF9kUTgtX1RoVlAxeGtsWXBDMzUzNEJVenc1UDJrRTJPT0ZwYzkxSnU3OHJRUmxWMUx6MkduU05lNGJMYw?oc=5"
+    },
+    {
+      "id": "5e8a324a38459998f4ee7bfd8347a4d51ff0d5f12cc37718df889c6dc55934a6",
+      "title": "Three Dividend ETFs Offer Income Options for 2027",
+      "text": "제목 번역: 2027년 인컴 선택지를 제공하는 배당 ETF 3종 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiakFVX3lxTFAzaDVlTWZSeXJvN09pN2gyS0N4TmZCcEpud2JsRHRUZVREeVA0ZlNMbzc5dzBEdDdGbnhIUEhKNUQxRi1TcGQ2YzFvY3hGWmM0bm1DX2IxT3JIS0ZfR0c5M2tMbUx6X0Y3NUE?oc=5"
+    },
+    {
+      "id": "484a290c87c7987366e0dcc8065d769b5a55ee0d43f011e783640d2dbf5646fb",
+      "title": "Three Dividend ETFs Target Passive Income in 2027",
+      "text": "제목 번역: 2027년 비근로소득을 목표로 하는 배당 ETF 3종 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBvbW5yXzVSVHRTdk9oQ2ZOem00OWZJSmRiTUNNNkFWZWI1RjdwdDRRRjdwM1VnUk8zQjJ1S0syaVlsblNxcWkwc3R2MGlnSFJjV25wSDl1ZTJ5M2tEQTE3XzBEZzllSXc?oc=5"
+    },
+    {
+      "id": "4799703f1ac29cd70b22920c5f937178c851d669b83994ad550a6fa417f0306f",
+      "title": "SBI MSCI India ETF FOF - Direct (G) NFO – Launch Date, Offer Price & Details",
+      "text": "제목 번역: SBI MSCI 인도 ETF 재간접펀드 직접판매 성장형 신규모집 — 출시일·모집가격·상세 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMieEFVX3lxTE40MXVwajdQWFd5SDBmWDR1bDNJdEJpTHlfclR4ak1PVjNYbkNzMUNDWGpSTmlVV0IzRmp6YlUwOUR5eFJDM2JSeHJnMHhaM2hPMGZEaE05RFpWZUlMOHR3bEU0WGd0cW9nMTFmTTF1MFVEVHZDRjluTw?oc=5"
+    },
+    {
+      "id": "1e0ea8da8b59dce8ac56ddd60703332c0e85917487419850c292291c81454c65",
+      "title": "\"Buy the Future\" With This Trio of Tech ETFs",
+      "text": "제목 번역: 기술주 ETF 3종으로 미래에 투자하자는 제안 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMixgFBVV95cUxPSmJPZ2NBX2RldDU4eHBwa3QyRGZkck1UbFpzOEVVbDdRWXRnN1VSLThmeDJRekg3QWhWdHZZTjRVdjBOZnBrdmtLSllRcUpYNFBtdEd4UlJSaTExQW5tMndtTTlXemRhSTB6bC1QQm9qOVFiQ3FyUnRUSG9fZkdRMUl3eXB1bTJEN0FTcGtvcHF6WTdJWld0d213RFcxNXZOOVltN0RibjczS1ZSU01uV2sySl9fVG82MHpncFVkSllWLWUzeFE?oc=5"
+    },
+    {
+      "id": "5a1e92939db6023cb0868c58349bbb220fed3088f6a053bfdc7f55436224e144",
+      "title": "Retail Investors Shift From Leveraged ETFs to U.S. Index, Monthly Payouts",
+      "text": "제목 번역: 개인 투자자, 레버리지 ETF에서 미국 지수·월분배 상품으로 이동 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNR002MU84M2pRRGZmcU5fbmFpaEd2a0NBRGZJMEJvSU1FRUpDQ29JSTVObDNManJIVFNKc0otQUtjQVByQ3VVWmx6MU5DWUpTYXd5VlUxMmlmUmZSWllncnVEeHljaVZRZWxpaEZPSEN4UTFYQmpEbXVVUWhDNG5MaldaSDRXMk9tN2xLS0FzLUFvX3ViV2dnWl85Yw?oc=5"
+    },
+    {
+      "id": "4229b545c3253cf217a9f877d6e94b1c5a1a9c14027637c241e43e27eae0e95d",
+      "title": "Vanguard ETF Allocates 56.9 Percent to Magnificent Seven Stocks",
+      "text": "제목 번역: 뱅가드 ETF, 매그니피센트7 종목에 56.9% 배분 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMickFVX3lxTE51bVpBTVNoaHFuS0VKdDFLY2Q3Q2l2bkxIWXVlaVdLRmJYLU5ZaW9KT1dSeGhZRWFnWVk1X1N2TVVtSFQtYnZ1M3dfbXdTeDB1elppQTRpM3VqajJCMHdUcUltUmpkbWVOWEd2dkJTVzVsQQ?oc=5"
+    },
+    {
+      "id": "082f934e8524aced47bd9be3b84b1eb39ee19768f33c6c13b012e1e74bc3b010",
+      "title": "Motley Fool Selects Three Dividend ETFs for 2027 Income",
+      "text": "제목 번역: 모틀리풀, 2027년 인컴을 위한 배당 ETF 3종 선정 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE0wbmozX09qRks0VC0xVzg1c2NWQlZVNVp4NkxSMU4zeF9fX0R2VXJsczhGNklhbk9aQmtuZG1lZnVxR2Q3MmJkOE9RQ0FRWTUwTS1RTlZoYlA5ZGFoUGVUMkVKTTNuTUpf?oc=5"
+    },
+    {
+      "id": "962f63cf27fca738533b9db5537f46c36689b4ec9deb95314fe3760e37cd61d7",
+      "title": "Motley Fool Highlights Three Dividend ETFs for 2027",
+      "text": "제목 번역: 모틀리풀, 2027년 배당 ETF 3종 소개 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBLMzVxc2xsYjl5Z2U4TDNaZWlrQWIxemsxUzhGcFZibmNlSmJ6TE5JcC1QYjRBdGVTNEdSTXAwVndlbXNPT09fNXkyZmJRVDA0ck5aYVNRWlFMRExHaGVENw?oc=5"
+    },
+    {
+      "id": "eee967449026fbd26f09c81f203ad886e9d84683e52a027286a6442fb9dc301d",
+      "title": "Three Dividend ETFs Offer Income Opportunities for 2027",
+      "text": "제목 번역: 2027년 인컴 기회를 제공하는 배당 ETF 3종 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMia0FVX3lxTE9MdEd6MnlHUnBmMU00ZHYwX3pTTmQySUtVSG0yeE95Rnp0MklvenRfdElZLTZ4dnJTNnFqWmFBelFWQzBxSVFadGRWS1RGcXZ5MjU4XzRXSGJDbmRHSkE3SHU0SzBaR2swUHFB?oc=5"
+    },
+    {
+      "id": "6a18e1aa176a5eed2d50e0986e87d4fb3e4e375099cd1bd13289bfe7341cd492",
+      "title": "Vanguard ETF Holds 56.9 Percent in Magnificent Seven Stocks",
+      "text": "제목 번역: 뱅가드 ETF, 매그니피센트7 종목 56.9% 보유 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMibEFVX3lxTFBjOXdabW1pTkFBcFAyQ2s0WW1zeGlkZmF5TGhLTDVvZVpCX0tBdXJFUm9oUXpTN1lXdzNNcnRQRi1DNXhjaVhhbnU4dDFDQnByZV9oYmlkeEJ1WEg2OU0wUk9peUFEVDR2M3lIOA?oc=5"
+    },
+    {
+      "id": "3d82309ac5d4aeb41b1e0b676fdb4c8d544e8824724877a8012649bb51f215b0",
+      "title": "Why GPIQ Has Become My Favorite Hybrid Covered Call ETF (Rating Downgrade)",
+      "text": "제목 번역: GPIQ가 필자가 선호하는 하이브리드 커버드콜 ETF가 된 이유 — 투자의견 하향 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMinAFBVV95cUxQN3lheXVGa3ZZeEplTHZudGUzYktKVjR5RElTYXhUTDVIclZXWVJPeV9uOUVJV2R0SFRuRXBMakxqQ3BNR05KNUdKeFZZODJjY19LQnNMXzRyYndTTlNhNGJ2TlhneTJSVFdLYmdHdnY1NFJPQjg5OUhZWEJuUjVhaHJrRnJ6Y2htYlExM3VvZVlscVVlb1RXTXRtVE4?oc=5"
+    },
+    {
+      "id": "e4cc71084c8401efe56c6ef793d5220ebb00f7fbacfb67250fb4b2964f72e0e5",
+      "title": "SBI MSCI India ETF FOF - Regular (IDCW) NFO – Launch Date, Offer Price & Details",
+      "text": "제목 번역: SBI MSCI 인도 ETF 재간접펀드 일반판매 IDCW형 신규모집 — 출시일·모집가격·상세 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMifkFVX3lxTE5OZ1pXVEU5b01WRjJrLWJLMTlfdVlJTTR2TXZDMnFXMHVBU0loTmkyUTlNWHNSZGN3TUNwTDNGYVU0M3NUc3BGWWFMTUVKTGRYUXU3RWpobnpTaUlzdWpqYlpQeHlSa012TlBGUU0wdFlqLWYwREx6WUsxTFhwQQ?oc=5"
+    },
+    {
+      "id": "3d8be43ff793898acb90097071161f8835fc49bb4e69b99cb6421f3f7f300ad7",
+      "title": "4 Darling Dividend ETFs to Buy in 2027",
+      "text": "제목 번역: 2027년 매수 후보로 꼽힌 배당 ETF 4종 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMivwFBVV95cUxNaXFzWlpmcEdLNVp4R0NhZGtuWWFnRUd1WExsLWFJUkxHS1lYakxaNTBRQ0phdnFvR0ZfaHIxekJCT2xLcFVfa0FmLXFDdTJkZ2tYSlJ2UHFqVmgya1gyaTM3MzdzZXlLdWRtZkxGNGh3cUdWOGpnMHh5aDNLbnV3MjZza25ScldrdWZjTEdFaVlzRWRGSXhYVUU0aEJUY2NpSDhrcVROQnRrRHl5UHd0Y1lMcjBOTjhDb0NmY3NhNA?oc=5"
+    },
+    {
+      "id": "2ac62d8f7867da530ab347af2bfd2a51e5f6ba8eab0add1d4e62d3eced35e9c3",
+      "title": "A Fresh Start for Your Portfolio: 3 ETFs for Investors Who Own Too Much Tech",
+      "text": "제목 번역: 포트폴리오 새 출발: 기술주 비중이 높은 투자자를 위한 ETF 3종 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPMElNcE1BTE9zR2luMXNZenlyYmxyaGhULXlnQkdGNjlHS0hPVDF1bWYwalFHVWliQTdmM295aU0xVVBIMWZrdnVFMmNrbXZOOTV2QklpdzYtR3hYdWNXd2dtN3JfSUY0ZGpYcEg2amdoNG93MUl2dV9BeFQzV2VhNTZCUlgzOUVQUThCcGp6amNWWGFNMmlta0lCTVhoRjlnS1BlazRZYnF1LV9KZnlEVThn?oc=5"
+    },
+    {
+      "id": "692588e031978ca532b0afe382947adbece878cde3b077f1ee18819951c339e5",
+      "title": "Vanguard All-World ETF: Thin Holiday Gains Meet a $4.63 Billion November Haul",
+      "text": "제목 번역: 뱅가드 전세계 ETF: 한산한 휴일 소폭 상승과 11월 46억3,000만 달러 유입 (본문 미확인)",
+      "kind": "title_translation",
+      "sourceUrl": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxNX0ZKSG11b3l2ZGphWUw5VDBOd1hWZ1c0ZHNCdFRRLWdwdW53YkhDWnlRWmpCMVBYSW1ncHdfMHljY2VBLWRGTzVYWG5fU1Q4RXkwS0I0em1lNWU2cVEtS29FcG81TU9PRGhEQ21Nd1hSQllsd0Y5b3djN1kzOHhuY29WNGYxLVZjekhwTnhWU3lnU0xNNEx5LUlleEFQVERNQ3d5QmhnY0F0MElEaTJqejdJN05JbU04YUJ3ZVp5NXAxREZDNmZ4d3VvYUhZWmh1WHlfT2pFLWNYT0t6dlJhZg?oc=5"
+    }
+  ],
+  "briefing": {
+    "windowStart": "2026-12-23T22:40:00.000Z",
+    "windowEnd": "2026-12-27T22:40:00.000Z",
+    "reviewed": true,
+    "overview": [
+      "국내 ETF 순자산은 5월 500조원을 처음 넘어선 뒤 12월 24일 403조667억원으로 줄었지만, 개인 순매수는 연초 이후 85조9,320억원을 기록했고 하반기 자금은 머니마켓·미국 지수 상품으로 분산됐다.",
+      "거래대금 상위 50개 집중도는 연초 72.3%에서 최근 86.7%로 높아졌다. ACE도 분배금 입금을 T+2에서 T+1로 앞당기며 28일 공시 상품부터 적용할 예정이다."
+    ],
+    "items": [
+      {
+        "title": "순자산 고점 하락과 개인 순매수 확대가 함께 나타난 ETF 시장",
+        "text": "• 12월 24일 ETF 순자산 403조667억원, 개인의 1월 2일~12월 24일 순매수 85조9,320억원. 시장가격 변화가 반영되는 순자산과 순매수액은 구분할 지표.\n• 하반기 순설정액 증가 상위에는 KODEX 머니마켓액티브 4조7,265억원, TIGER 미국S&P500 4조3,259억원 등이 포함됐다. 상반기 반도체 집중과 다른 흐름이다. 연합뉴스 본문 확인.",
+        "articleIds": [
+          "35cbd966c3414ad41a5b32ecd67550965732b7dadc419133d4fb0e5acf5a66b7"
+        ]
+      },
+      {
+        "title": "거래대금 상위 50개 집중도 72.3%에서 86.7%로 상승",
+        "text": "• 연초 첫 10거래일(1월 2~15일)과 최근 10거래일(12월 11~24일)을 비교한 수치로 집중도는 14.4%포인트 상승.\n• 삼성·미래에셋의 거래대금 점유율도 78.5%→89.3%. 시장 전체 규모와 개별 ETF 유동성을 구분하고 실제 거래 호가·매수매도 차이를 확인할 필요. 비즈워치 본문 확인.",
+        "articleIds": [
+          "40bd7867a262704fe8c2b24d2741076e45e875198f68adcb52a97596a54e038f"
+        ]
+      },
+      {
+        "title": "ACE 분배금, 28일 공시 상품부터 T+1 지급",
+        "text": "• 한국투자신탁운용은 분배금 입금을 지급기준일 이후 2영업일에서 1영업일로 단축한다고 24일 발표.\n• 28일 공시 예정인 월배당 17개 포함 약 50개 상품부터 적용해 2027년 1월 4일 지급 예정으로 안내했다. 지급기준일·입금일을 구분하고 오늘 개별 상품 공시를 확인할 부분이다. 연합뉴스 본문 확인.",
+        "articleIds": [
+          "b68ef455764e31aa7649aedff82ec90a80e1ed702540528af954e71ec0c8d19c"
+        ]
+      }
+    ]
+  }
+}
