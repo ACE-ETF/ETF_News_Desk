@@ -1,3 +1,4 @@
+import {policyIssueKeys,policyIssueDecision,comparePolicyRepresentatives,selectPolicyRepresentative,presentPolicyIssue,type PolicyIssue} from './policy-issues';
 import {serviceEventKeys,isEtfServiceReport} from './service-events';
 import {matchingArticle,canonicalArticleUrl,commonProductDecision,differentPolicyActions,withinEventHours,EVENT_HOURS} from './event-identity';
 import {launchEventKeys} from './launch-events';
@@ -10,7 +11,7 @@ import {distributionEventKeys} from './distribution-events';
 import {canGroupStories,canJoinRecordMilestone,isCryptoStory} from './story-events';
 import {importance} from './ranking';
 import type {Article} from './news';
-export type Story={a:Article;others:Article[];relatedKind?:'coverage';groupingReasons?:string[]};
+export type Story={a:Article;others:Article[];relatedKind?:'coverage';groupingReasons?:string[];issue?:PolicyIssue};
 function aceAllocationSeminarKey(article: Article): string {
  const title = article.title.normalize('NFKC');
  if (!/한투운용|한국투자신탁운용/.test(title) || !/채권\s*혼합/.test(title) || !/ETF/i.test(title)) return '';
@@ -47,7 +48,7 @@ function isCoveredBatteryRoundup(story: Story, stories: Story[]): boolean {
 }
 export function briefStories(stories:Story[],limit=10){
  const rating=(s:Story)=>Math.max(...[s.a,...s.others].map(a=>importance(a).score));
- const eligible=stories.filter(s=>!sourceDateNote(s.a)&&rating(s)>=20&&s.a.category!=='마케팅'&&!isRoundupTitle(s.a.title)&&!isCoveredBatteryRoundup(s,stories));
+ const eligible=stories.filter(s=>!s.issue?.repeat&&!sourceDateNote(s.a)&&rating(s)>=20&&s.a.category!=='마케팅'&&!isRoundupTitle(s.a.title)&&!isCoveredBatteryRoundup(s,stories));
  const selected:Story[]=[];const counts=new Map<string,number>();
  const add=(story:Story)=>{if(selected.length>=limit||selected.includes(story))return false;if(isCryptoStory(story.a)&&selected.some(s=>isCryptoStory(s.a)))return false;const n=counts.get(story.a.category)||0;if(n>=Math.ceil(limit*0.4)&&rating(story)<60)return false;selected.push(story);counts.set(story.a.category,n+1);return true};
  // Use the incoming importance/time order; no reserved slots for an editorial theme.
@@ -141,6 +142,7 @@ export function groupStories(input:Article[],enabled=true):Story[]{
  if(!enabled)return input.map(a=>({a,others:[]}));
  const originals=new Map(input.map(a=>[a.id,a]));
  const articles=[...originals.values()].map(matchingArticle);
+ const policyKeys=policyIssueKeys(articles);
  const batteryAnchors=new Set(articles.filter(a=>/전고체배터리ESS\s*TOP2플러스/i.test(a.title)).map(batteryMilestone).filter(Boolean));
  const launchKeys=launchEventKeys(articles);
  const flowAnnouncementKeys=fundFlowAnnouncementKeys(articles);
@@ -171,6 +173,8 @@ export function groupStories(input:Article[],enabled=true):Story[]{
   const cacheKey=JSON.stringify([a.id,b.id].sort());const prior=cache.get(cacheKey);if(prior)return prior;
   const decide=():Match=>{
    if(a.id===b.id||urls.get(a.id)===urls.get(b.id))return yes('same-url');
+   const policy=policyIssueDecision(a,b,policyKeys);
+   if(policy!==undefined)return policy?yes('policy-issue-update'):no('different-policy-issues');
    if(differentPolicyActions(a,b))return no('different-policy-actions');
    if(isRoundupTitle(a.title)!==isRoundupTitle(b.title))return no('roundup-versus-single-event');
    const serviceA=serviceKeys.get(a.id),serviceB=serviceKeys.get(b.id);
@@ -257,9 +261,13 @@ export function groupStories(input:Article[],enabled=true):Story[]{
  }
  const positions=new Map(input.map((a,i)=>[a.id,i]));
  return clusters.sort((a,b)=>Math.min(...a.map(x=>positions.get(x.id)!))-Math.min(...b.map(x=>positions.get(x.id)!))).map(members=>{
-  const sorted=members.map(a=>originals.get(a.id)!).sort(compareRepresentative),a=sorted[0];
+  const policy=members.every(a=>policyKeys.has(a.id));
+  const originalMembers=members.map(a=>originals.get(a.id)!);
+  const representative=policy?selectPolicyRepresentative(originalMembers):undefined;
+  const sorted=originalMembers.sort((a,b)=>representative?(a.id===representative.id?-1:b.id===representative.id?1:comparePolicyRepresentatives(a,b)):compareRepresentative(a,b)),a=sorted[0];
+  const issue=policy?presentPolicyIssue(sorted,policyKeys):undefined;
   const reasons=new Set<string>();
   for(let i=0;i<members.length;i++)for(let j=i+1;j<members.length;j++){const evidence=match(members[i],members[j]);if(evidence.same)reasons.add(evidence.reason)}
-  return {a,others:sorted.slice(1),groupingReasons:[...reasons].sort()};
+  return {a,others:sorted.slice(1),groupingReasons:[...reasons].sort(),...(issue?{issue}:{})};
  });
 }

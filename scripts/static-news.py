@@ -22,6 +22,7 @@ from zoneinfo import ZoneInfo
 KST = ZoneInfo("Asia/Seoul")
 UTC = timezone.utc
 ROOT = Path(__file__).resolve().parents[1]
+POLICY_CONFIG = json.loads((ROOT/"lib"/"policy-issues.json").read_text())
 BRANDS = ["ACE","TIGER","KODEX","RISE","SOL","PLUS","HANARO","KIWOOM","TIMEFOLIO","KoAct","1Q"]
 DIRECT = [
     {"id":"yonhap-market","name":"연합뉴스","url":"https://www.yna.co.kr/rss/market.xml","gl":"KR","hosts":["www.yna.co.kr","yna.co.kr"]},
@@ -58,7 +59,7 @@ def due(now, closed):
     return business(local.date(),closed) and (local.hour,local.minute)>=(7,40)
 def category(title):
     policy_title=re.sub(r"비과세","",title) if re.search(r"분배|배당",title) else title
-    if re.search(r"상장폐지|거래정지|규제|과세|세제|금융위|법안|세법|제도|개정|규정|\bSEC\b|regulat|liquidat|delist",policy_title,re.I):
+    if re.search(r"상장폐지|거래정지|규제|과세|세제|금융위|금감원|금융감독원|법안|세법|제도|개정|규정|\bSEC\b|regulat|liquidat|delist",policy_title,re.I):
         return "제도·시장"
     rules=[
         (r"특별\s*배당|특별\s*분배|분배금|분배율|분배락|배당락|(?:주당|좌당).*\d[\d,]*\s*원\s*분배|\d{1,2}월\s*\d[\d,]*\s*원\s*분배|distribution|dividend|payout","배당·분배"),
@@ -290,10 +291,95 @@ def domestic_extracts(state, articles):
         except Exception as e:log(bodyUnavailable=a["id"],error=type(e).__name__)
 def enriched(state, a):
     summary=state["summaries"].get(a["id"])
-    return dict(a,summary=summary["text"],summaryKind=summary["kind"],summarySource=summary["sourceUrl"]) if summary else a
+    return dict(a,summary=summary["text"],summaryKind=summary["kind"],summarySource=summary["sourceUrl"]) if summary else dict(a)
+def policy_info(a):
+    text=a["title"]+" "+(a.get("summary","") if a.get("summaryKind")=="summary" else "")
+    if re.search(POLICY_CONFIG["excluded"],a["title"],re.I):return None
+    if re.search(r"(?:ACE|TIGER|KODEX|RISE|SOL|PLUS|HANARO|KIWOOM)\s*[가-힣A-Z0-9]{2,}",a["title"],re.I):return None
+    topics=[r for r in POLICY_CONFIG["topics"] if all(re.search(p,text,re.I) for p in r["all"])]
+    if len(topics)!=1:return None
+    agencies=[r["id"] for r in POLICY_CONFIG["agencies"] if re.search(r["pattern"],text,re.I)]
+    agency="fss" if "fss" in agencies else "fsc" if "fsc" in agencies else next(iter(agencies),"")
+    compact=re.sub(r"\s+","",text)
+    role="clarification" if re.search(POLICY_CONFIG["clarification"],compact,re.I) else "confirmed" if re.search(POLICY_CONFIG["confirmed"],compact,re.I) and not re.search(POLICY_CONFIG["tentative"],compact,re.I) else "discussion"
+    return {"topic":topics[0],"agency":agency,"role":role}
+
+def policy_groups(articles):
+    rows=[(a,policy_info(a)) for a in articles]
+    rows=[(a,p) for a,p in rows if p]
+    groups=[]
+    for a,p in sorted(rows,key=lambda r:(r[0]["published"],r[0]["id"])):
+        peers=[q for b,q in rows if q["topic"]["id"]==p["topic"]["id"] and abs((stamp(a["published"])-stamp(b["published"])).total_seconds())<=POLICY_CONFIG["maxHours"]*3600]
+        agencies={q["agency"] for q in peers if q["agency"]}
+        agency=p["agency"] or (next(iter(agencies)) if len(agencies)==1 else "")
+        if not agency:continue
+        key="policy:"+agency+":"+p["topic"]["id"]
+        group=next((g for g in groups if g["key"]==key and all(abs((stamp(a["published"])-stamp(b["published"])).total_seconds())<=POLICY_CONFIG["maxHours"]*3600 for b in g["members"])),None)
+        if group:group["members"].append(a)
+        else:groups.append({"key":key,"members":[a]})
+    return groups
+
+def policy_representative(members):
+    # Same priority/tie-break as the client. A late quote reprint cannot undo a clarification.
+    states=sorted([a for a in members if policy_info(a)["role"]!="discussion"],key=lambda a:(a["published"],a["id"]),reverse=True)
+    role=policy_info(states[0])["role"] if states else "discussion"
+    boundary=next((a["published"] for a in states if policy_info(a)["role"]!=role),None)
+    return sorted([a for a in members if policy_info(a)["role"]==role and (not boundary or a["published"]>=boundary)],key=lambda a:(-{"discussion":0,"clarification":1,"confirmed":2}[policy_info(a)["role"]],-(a.get("summaryKind")=="summary"),bool(re.search(r"강화.*미확정|강화.*확정.{0,12}없",re.sub(r"\s+","",a["title"]))),-stamp(a["published"]).timestamp(),a["id"]))[0]
+
+def policy_display(a):
+    p=policy_info(a)
+    unconfirmed=p["role"]=="clarification" and re.search(r"미확정|확정.{0,12}(?:없|아니)",re.sub(r"\s+","",a["title"]+" "+a.get("summary","")))
+    title=p["topic"]["unconfirmedTitle"] if unconfirmed else a["title"]
+    return dict(a,title=title,summary=a.get("summary",title),summaryKind=a.get("summaryKind","title_based"))
+
+def with_policy_context(state,articles,win):
+    # Read the durable article archive, bounded to seven days and strictly before this edition.
+    topics={p["topic"]["id"] for a in articles if (p:=policy_info(a))}
+    earliest=stamp(win["start"])-timedelta(hours=POLICY_CONFIG["maxHours"])
+    context=[dict(enriched(state,a),issueContextOnly=True) for a in state["articles"].values()
+             if earliest<=stamp(a["published"])<stamp(win["start"]) and (p:=policy_info(enriched(state,a))) and p["topic"]["id"] in topics]
+    current={a["id"] for a in articles}
+    for group in policy_groups(articles+context):
+        old=[a for a in group["members"] if a["id"] not in current]
+        new=[a for a in group["members"] if a["id"] in current]
+        if not old:continue
+        prior=policy_representative(old);best=policy_representative(old+new)
+        prior_role=policy_info(prior)["role"];best_role=policy_info(best)["role"]
+        prior_text=" ".join(a["title"]+" "+a.get("summary","") for a in old)
+        prior_numbers=set(re.findall(r"\d+(?:[.,]\d+)*"," ".join(a["title"]+" "+a.get("summary","") for a in old)))
+        for a in new:
+            numbers=set(re.findall(r"\d+(?:[.,]\d+)*",a["title"]+" "+a.get("summary","")))
+            new_text=a["title"]+" "+a.get("summary","")
+            new_facts=any(re.search(p,new_text,re.I) and not re.search(p,prior_text,re.I) for p in POLICY_CONFIG["factPatterns"])
+            novel=new_facts or bool(numbers-prior_numbers) or bool(re.search(r"추가\s*발표|새로운|새\s*기준|재논의|재검토",a["title"]))
+            a["issueRepeat"]=prior_role==best_role and not novel
+    return articles,context
+
+def policy_briefing_valid(briefing,articles):
+    groups=policy_groups(articles)
+    keys={a["id"]:str(index) for index,g in enumerate(groups) for a in g["members"]}
+    seen=set()
+    for item in briefing.get("items",[]):
+        issues={keys[id] for id in item.get("articleIds",[]) if id in keys}
+        if issues & seen:return False
+        seen.update(issues)
+    return True
+
 def edition(state, selected, win, now):
     articles=sorted([enriched(state,a) for a in selected],key=lambda a:a["published"],reverse=True)
-    usable=sorted([a for a in articles if not routine(a)],key=rank,reverse=True)
+    articles,issue_context=with_policy_context(state,articles,win)
+    groups=policy_groups(articles+issue_context)
+    policy_ids={a["id"] for g in groups for a in g["members"]}
+    usable=[a for a in articles if not routine(a) and a["id"] not in policy_ids]
+    current_ids={a["id"] for a in articles}
+    for group in groups:
+        current=[a for a in group["members"] if a["id"] in current_ids]
+        if not current or all(a.get("issueRepeat") for a in current):continue
+        a=policy_display(policy_representative(group["members"]))
+        # Link the actual evidence article, including a prior clarification when relevant.
+        a["issueArticleIds"]=[a["id"]]+[b["id"] for b in current if b["id"]!=a["id"]][:2]
+        usable.append(a)
+    usable=sorted(usable,key=rank,reverse=True)
     domestic=[a for a in usable if a.get("language")=="ko"]
     overseas=[a for a in usable if a.get("language")=="en"]
     chosen=[];seen=[];categories=set()
@@ -314,11 +400,12 @@ def edition(state, selected, win, now):
     overview=[(("제목 기준: " if a.get("summaryKind")!="summary" else "")+
                a.get("summary",a["title"]))[:160] for a in chosen[:2]]
     briefing={"windowStart":win["start"],"windowEnd":win["end"],"reviewed":False,"overview":overview,"items":[
-        {"title":a["title"][:90],"text":(("제목 번역 기준: " if a.get("summaryKind")=="title_translation" else "")+a.get("summary","원제목 기준: "+a["title"]))[:400],"articleIds":[a["id"]]} for a in chosen]}
+        {"title":a["title"][:90],"text":(("제목 번역 기준: " if a.get("summaryKind")=="title_translation" else "제목 기준: " if a.get("summaryKind")!="summary" and a.get("summary") else "")+a.get("summary","원제목 기준: "+a["title"]))[:400],"articleIds":a.get("issueArticleIds",[a["id"]])} for a in chosen]}
     ids={a["id"] for a in articles}
     for path in (ROOT/"editorial").glob("*.json"):
         reviewed=read(path,{}).get("briefing")
         if (reviewed and reviewed.get("windowStart")==win["start"] and reviewed.get("windowEnd")==win["end"]
+            and policy_briefing_valid(reviewed,articles+issue_context)
             and 2<=len(reviewed.get("overview",[]))<=3
             and all(isinstance(t,str) and 0<len(t)<=160 for t in reviewed["overview"])
             and 1<=len(reviewed.get("items",[]))<=5
@@ -328,7 +415,7 @@ def edition(state, selected, win, now):
     relevant=[b for b in state["batches"] if b["end"]>win["start"] and b["start"]<win["end"]]
     partial=not relevant or any(len(b["results"])<len(b["queries"]) or any(r["state"]!="success" for r in b["results"].values()) for b in relevant)
     missing=sum(a.get("language")=="en" and not a.get("summary") and not routine(a) for a in articles)
-    return {"articles":articles,"dates":sorted({a["date"] for a in state["articles"].values()},reverse=True),"window":win,"briefing":briefing,
+    return {"articles":articles,"issueContext":issue_context,"dates":sorted({a["date"] for a in state["articles"].values()},reverse=True),"window":win,"briefing":briefing,
         "status":{"windowStart":win["start"],"windowEnd":win["end"],"updated":iso(now),"fetched":len(articles),"overseasFetched":len(overseas),
                   "errors":["일부 RSS 실패"] if partial else [],"partial":partial,"untranslated":missing,
                   "source":"언론사 직접 RSS · Google 뉴스 RSS","schedule":"6시간 수집 · 영업일 07:40 공개"}}
@@ -358,7 +445,8 @@ def export(state,directory,output):
         start=datetime.fromisoformat(day+"T00:00:00+09:00");end=start+timedelta(days=1)
         articles=[enriched(state,a) for a in state["articles"].values() if a["date"]==day and a["published"]<published_end]
         if not articles:continue
-        write(directory/"public"/"days"/(day+".json"),{"articles":articles,"dates":days,"status":latest["status"],
+        articles,context=with_policy_context(state,articles,{"start":iso(start),"end":iso(end)})
+        write(directory/"public"/"days"/(day+".json"),{"articles":articles,"issueContext":context,"dates":days,"status":latest["status"],
             "window":{"start":iso(start),"end":iso(end)},"briefing":None})
     pending=[a for a in state["articles"].values() if a["published"]>=published_end]
     health={"cadence":"매일 01:10·07:10·13:10·19:10 수집 · 한국 영업일 07:40 공개","pending":len(pending),

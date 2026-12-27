@@ -1,5 +1,6 @@
 import fs from 'node:fs';import {stripTypeScriptTypes} from 'node:module';import assert from 'node:assert/strict';
 const url=s=>'data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(s,{mode:'transform'})).toString('base64');
+const policyURL=url(fs.readFileSync('lib/policy-issues.ts','utf8').replace("import config from './policy-issues.json';",'const config='+fs.readFileSync('lib/policy-issues.json','utf8')+';'));
 const serviceURL=url(fs.readFileSync('lib/service-events.ts','utf8'));
 const identityURL=url(fs.readFileSync('lib/event-identity.ts','utf8'));
 const bondMilestonesURL=url(fs.readFileSync('lib/bond-milestones.ts','utf8'));
@@ -7,7 +8,7 @@ const insightURL=url(fs.readFileSync('lib/insights.ts','utf8'));const holidayURL
 const launchURL=url(fs.readFileSync('lib/launch-events.ts','utf8'));
 const announcementURL=url(fs.readFileSync('lib/announcement-events.ts','utf8').replaceAll('./event-identity',identityURL));
 const {releaseEventKeys,isRoundupTitle}=await import(announcementURL);
-const briefURL=url(fs.readFileSync('lib/brief.ts','utf8').replaceAll('./service-events',serviceURL).replaceAll('./event-identity',identityURL).replaceAll('./announcement-events',announcementURL).replaceAll('./launch-events',launchURL).replaceAll('./fund-flow-announcements',flowAnnouncementURL).replaceAll('./bond-milestones',bondMilestonesURL).replaceAll('./insights',insightURL).replaceAll('./ranking',rankURL).replaceAll('./overseas-events',overseasURL).replaceAll('./story-events',eventsURL).replaceAll('./distribution-events',distributionURL));const {briefStories,groupStories}=await import(briefURL);
+const briefURL=url(fs.readFileSync('lib/brief.ts','utf8').replaceAll('./policy-issues',policyURL).replaceAll('./service-events',serviceURL).replaceAll('./event-identity',identityURL).replaceAll('./announcement-events',announcementURL).replaceAll('./launch-events',launchURL).replaceAll('./fund-flow-announcements',flowAnnouncementURL).replaceAll('./bond-milestones',bondMilestonesURL).replaceAll('./insights',insightURL).replaceAll('./ranking',rankURL).replaceAll('./overseas-events',overseasURL).replaceAll('./story-events',eventsURL).replaceAll('./distribution-events',distributionURL));const {briefStories,groupStories}=await import(briefURL);
 const make=(i,title,category)=>({a:{id:String(i),title,category,published:'2026-10-29T00:00:00Z',source:'검증',url:'https://example.com/'+i,brands:[],date:'2026-10-29'},others:[]});
 const stories=[...Array.from({length:12},(_,i)=>make(i,'ETF 순자산 '+(i+1)+'조원 돌파','수급·성과')),...Array.from({length:5},(_,i)=>make(20+i,'운용사 '+i+' ETF 총보수 인하','상품·전략')),make(30,'ETF 특별배당 지급','배당·분배'),make(31,'ETF 신규 상장','신규 상장'),make(32,'ETF 거래정지 안내','제도·시장'),make(33,'ETF 분배금 지급 안내','배당·분배'),make(34,'ETF 경품 이벤트','마케팅')].sort((a,b)=>compareImportance(a.a,b.a));
 const selected=briefStories(stories);assert.equal(selected.length,10);assert(selected.some(s=>s.a.category==='제도·시장'));assert(selected.filter(s=>s.a.category==='수급·성과').length<=4);assert(!selected.some(s=>['33','34'].includes(s.a.id)));assert.equal(stories.length,22);
@@ -138,7 +139,7 @@ assert.equal(pair('Bitcoin ETFs reversed outflows with $286M inflo...','Bitcoin 
 assert.equal(pair('Bitcoin ETF inflows on October 28 hit $137.3M','비트코인 현물 ETF, 10월 29일 1억3730만달러 순유입').length,2,'explicit reference dates differ');
 const ambiguousFlow=[make(801,'Bitcoin ETFs attract $286M','수급·성과').a,make(802,'Bitcoin ETFs see $286M daily inflows','수급·성과').a,make(803,'Bitcoin ETFs see $286M inflows over two days','수급·성과').a];
 assert.equal(groupStories(ambiguousFlow).length,3,'unknown horizon cannot bridge daily and two-day totals');
-const topicMarketURL=url(fs.readFileSync('lib/market.ts','utf8').replaceAll('./service-events',serviceURL).replaceAll('./insights',insightURL));
+const topicMarketURL=url(fs.readFileSync('lib/market.ts','utf8').replaceAll('./policy-issues',policyURL).replaceAll('./service-events',serviceURL).replaceAll('./insights',insightURL));
 const topicsURL=url(fs.readFileSync('lib/flow-topics.ts','utf8').replaceAll('./fund-flow-announcements',flowAnnouncementURL).replaceAll('./announcement-events',announcementURL).replaceAll('./brief',briefURL).replaceAll('./bond-milestones',bondMilestonesURL).replaceAll('./overseas-events',overseasURL).replaceAll('./market',topicMarketURL).replaceAll('./ranking',rankURL).replaceAll('./insights',insightURL));
 const {compressFlowTopics}=await import(topicsURL);
 const {category:announcementCategory}=await import(classifyURL);
@@ -818,3 +819,37 @@ for(const input of [december9Articles,[...december9Articles].reverse(),[...decem
 }
 assert.equal(JSON.stringify(december9Articles),december9Original,'source articles are unchanged');
 console.log('PASS: December 9 actual edition: 11 Samsung and 5 KB reports become 2 cards in three orders; marketing classification, every source and 15 other issues retained');
+
+// Real holiday-weekend edition: follow-up quotes cannot resurrect a superseded claim.
+const policyFixture=JSON.parse(fs.readFileSync('tests/fixtures/policy-2026-12-28.json','utf8'));
+const policyEdits=JSON.parse(fs.readFileSync('editorial/2026-12-28-policy-clarification.json','utf8')).items;
+const policyArticles=policyFixture.articles.map(a=>{const edit=policyEdits.find(e=>e.id===a.id);return edit?{...a,summary:edit.text,summaryKind:edit.kind,summarySource:edit.sourceUrl}:a});
+const policyIds=['76dfc53d70e775bfe559bb378a5138ae03b1c5cb86d194cf4d68df2f9bf5bd4b','4790d671580a0529fd9b44fe7ec83bc83c0f4cd3bca9be9d5aaf92a766853aaa','38111ebd21b3f846848677ab3a2b437f54ec2f636f40d6f0c0b22b68a86f9a4a'];
+for(const rows of [policyArticles,[...policyArticles].reverse(),[...policyArticles].sort(compareImportance)]){
+ const before=JSON.stringify(rows),groups=groupStories(rows);
+ const policy=groups.filter(g=>[g.a,...g.others].some(a=>policyIds.includes(a.id)));
+ assert.equal(policy.length,1);assert.equal(policy[0].a.id,policyIds[2]);assert.equal(policy[0].issue.role,'clarification');assert.match(policy[0].issue.title,/미확정/);
+ assert.deepEqual(new Set([policy[0].a,...policy[0].others].map(a=>a.id)),new Set(policyIds));
+ assert(!policy[0].issue.points.some(s=>s.startsWith('금감원, 소규모 ETF 상장폐지 기준 강화')));
+ assert(groups.some(g=>g.issue?.key.endsWith('investment-advertising')));
+ assert.equal(groups.flatMap(g=>[g.a,...g.others]).length,rows.length);assert.equal(JSON.stringify(rows),before);
+ const regrouped=groupStories(groups.flatMap(g=>[g.a,...g.others]));
+ assert.equal(regrouped.length,groups.length);
+}
+const policyBase=policyArticles.find(a=>a.id===policyIds[2]);
+const later=(title,days=2)=>({...policyBase,id:'later',url:'https://example.com/later',title,summary:undefined,summaryKind:undefined,published:new Date(Date.parse(policyBase.published)+days*86400000).toISOString()});
+const finalRule=later('금감원, 소규모 ETF 상장폐지 기준 최종 확정');
+assert.equal(groupStories([policyBase,finalRule])[0].a.id,'later','a later finalized rule supersedes uncertainty');
+assert.equal(groupStories([policyBase,later('금융위, 소규모 ETF 제도 개선 논의')]).length,2,'different agencies cannot silently bridge');
+assert.equal(groupStories([policyBase,later('금감원, 소규모 ETF 제도 개선 논의',8)]).length,2,'bounded policy episode');
+assert.equal(groupStories([policyBase,later('금감원, KODEX 반도체 ETF 상장폐지')]).length,2,'named product liquidation stays distinct');
+assert.equal(groupStories([policyBase,later('금감원, 소규모 ETF 관련 제재 확정')]).length,2,'enforcement stays outside general policy');
+const repeated={...later('금감원장, 소규모 ETF 정리 논의'),issueRepeat:true};
+const historical={...policyBase,issueContextOnly:true};
+assert.equal(groupStories([repeated,historical])[0].issue.repeat,true);
+assert.equal(briefStories(groupStories([repeated,historical])).length,0,'repeat retained in all news, excluded from core brief');
+assert.equal(groupStories([repeated,historical]).length,1);
+assert.equal(groupStories([repeated,historical],false).length,2);
+console.log('PASS: December 28 actual edition: one small-ETF issue, separate ad policy, clarification-first representative, final-rule update, bounded episode, agency/product/enforcement guards, original source retention and repeat suppression');
+const withdrawn={...later('금감원, 소규모 ETF 상장폐지 확정 보도는 사실무근',3),id:'withdrawn',url:'https://example.com/withdrawn'};
+assert.equal(groupStories([policyBase,finalRule,withdrawn])[0].a.id,withdrawn.id,'a later denial supersedes an earlier confirmed headline');

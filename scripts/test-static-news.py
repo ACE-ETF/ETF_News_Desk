@@ -7,6 +7,38 @@ from unittest.mock import patch
 spec=importlib.util.spec_from_file_location("pipeline",Path(__file__).with_name("static-news.py"))
 m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 class PipelineTests(unittest.TestCase):
+    def test_policy_followup_clarification_and_briefing(self):
+        import json
+        fixture=json.loads((m.ROOT/"tests/fixtures/policy-2026-12-28.json").read_text())
+        state=m.new_state();state["articles"]={a["id"]:a for a in fixture["articles"]}
+        m.editorial(state,fixture["articles"])
+        enriched=[m.enriched(state,a) for a in fixture["articles"]]
+        groups=m.policy_groups(enriched)
+        small=[g for g in groups if g["key"].endswith("small-etf-exit")]
+        self.assertEqual(len(small),1);self.assertEqual(len(small[0]["members"]),3)
+        representative=m.policy_representative(small[0]["members"])
+        self.assertEqual(representative["source"],"Daily NTN")
+        self.assertIn("미확정",m.policy_display(representative)["title"])
+        self.assertTrue(any(g["key"].endswith("investment-advertising") for g in groups))
+        self.assertEqual(m.policy_info(representative)["role"],"clarification")
+        final=dict(representative,id="new",title="금감원, 소규모 ETF 상장폐지 기준 최종 확정",published="2026-12-26T01:00:00.000Z",summary="",summaryKind="")
+        self.assertEqual(m.policy_representative([final,representative])["id"],"new")
+        current=next(a for a in enriched if a["source"]=="재경일보" and "소규모" in a["title"])
+        state["articles"][representative["id"]]=representative
+        articles,context=m.with_policy_context(state,[dict(current)],{"start":"2026-12-26T22:40:00.000Z","end":"2026-12-27T22:40:00.000Z"})
+        self.assertTrue(articles[0]["issueRepeat"])
+        self.assertTrue(any(a["id"]==representative["id"] for a in context))
+        self.assertTrue(all(a["published"]<"2026-12-26T22:40:00.000Z" for a in context))
+        # A same-stage announcement with genuinely new numeric terms remains a new update.
+        new=dict(current,id="new-number",title="금감원, 소규모 ETF 정리 기준 100억원 검토")
+        articles,_=m.with_policy_context(state,[new],{"start":"2026-12-26T22:40:00.000Z","end":"2026-12-27T22:40:00.000Z"})
+        self.assertFalse(articles[0]["issueRepeat"])
+        # Without an editorial override, one policy issue can occupy at most one briefing slot.
+        with tempfile.TemporaryDirectory() as tmp,patch.object(m,"ROOT",Path(tmp)):
+            public=m.edition(state,fixture["articles"],fixture["window"],m.stamp(fixture["window"]["end"]))
+        self.assertLessEqual(sum("소규모 ETF" in item["title"] for item in public["briefing"]["items"]),1)
+        self.assertEqual(len(public["articles"]),len(fixture["articles"]))
+
     def test_distribution_tax_status_is_not_a_policy_change(self):
         for title in ["키움운용, 코스닥150커버드콜 ETF 11월 분배율 2.52%…5개월 연속 비과세 분배", "키움운용, 코스닥150 ETF 5개월 연속 분배금 비과세", "삼성운용, 200커버드콜 ETF 특별배당 분할 지급", "키움운용, ETF 이달 주당 153원 분배"]:
             self.assertEqual(m.category(title),"배당·분배")

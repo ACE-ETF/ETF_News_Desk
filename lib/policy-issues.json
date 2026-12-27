@@ -1,0 +1,77 @@
+{
+  "maxHours": 168,
+  "agencies": [
+    {
+      "id": "fss",
+      "pattern": "금감원|금융감독원"
+    },
+    {
+      "id": "fsc",
+      "pattern": "금융위|금융위원회"
+    },
+    {
+      "id": "krx",
+      "pattern": "한국거래소|거래소"
+    },
+    {
+      "id": "kofia",
+      "pattern": "금융투자협회|금투협"
+    }
+  ],
+  "excluded": "제재|과징금|징계|수사|적발|칼럼|기고|오피니언|기자수첩|사설|인터뷰",
+  "clarification": "미확정|확정.{0,12}(?:없|아니)|확정된\\s*바\\s*없|정해진.{0,8}없|사실(?:관계)?.{0,8}(?:다르|아니|무근)|부인|해명|검토.{0,4}(?:아냐|아니)",
+  "confirmed": "시행|확정|의결|개정\\s*완료|최종\\s*발표",
+  "tentative": "검토|논의|추진|가능성|우려|전망|미정|미확정",
+  "topics": [
+    {
+      "id": "small-etf-exit",
+      "subject": "소규모 ETF",
+      "all": [
+        "ETF|상장지수펀드",
+        "소규모|좀비\\s*ETF"
+      ],
+      "unconfirmedTitle": "소규모 ETF 관련 구체안 미확정"
+    },
+    {
+      "id": "investment-advertising",
+      "subject": "ETF 광고 심사",
+      "all": [
+        "ETF|상장지수펀드",
+        "광고|홍보",
+        "사전\\s*심사|심사|규제|개선안|내부통제"
+      ],
+      "unconfirmedTitle": "ETF 광고 심사 관련 구체안 미확정"
+    },
+    {
+      "id": "pension-risk-label",
+      "subject": "퇴직연금 ETF 위험 표시",
+      "all": [
+        "ETF|상장지수펀드",
+        "퇴직연금|IRP",
+        "위험등급|투자한도|동시\\s*표기"
+      ],
+      "unconfirmedTitle": "퇴직연금 ETF 위험 표시 관련 구체안 미확정"
+    },
+    {
+      "id": "etf-education-tax",
+      "subject": "ETF 교육세",
+      "all": [
+        "ETF|상장지수펀드",
+        "교육세"
+      ],
+      "unconfirmedTitle": "ETF 교육세 관련 구체안 미확정"
+    }
+  ],
+  "factPatterns": [
+    "신탁\\s*원본액",
+    "유지\\s*기간",
+    "상장\\s*폐지\\s*기준",
+    "단일\\s*종목",
+    "특정\\s*상품",
+    "사전\\s*심사",
+    "동영상",
+    "소비자보호책임자|CCO",
+    "심사\\s*대상",
+    "심사\\s*기한"
+  ]
+}
