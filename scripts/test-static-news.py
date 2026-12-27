@@ -19,6 +19,7 @@ class PipelineTests(unittest.TestCase):
         representative=m.policy_representative(small[0]["members"])
         self.assertEqual(representative["source"],"Daily NTN")
         self.assertIn("미확정",m.policy_display(representative)["title"])
+        self.assertEqual(m.policy_display(representative)["category"],"제도·시장")
         self.assertTrue(any(g["key"].endswith("investment-advertising") for g in groups))
         self.assertEqual(m.policy_info(representative)["role"],"clarification")
         final=dict(representative,id="new",title="금감원, 소규모 ETF 상장폐지 기준 최종 확정",published="2026-12-26T01:00:00.000Z",summary="",summaryKind="")

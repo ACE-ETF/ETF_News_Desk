@@ -330,7 +330,7 @@ def policy_display(a):
     p=policy_info(a)
     unconfirmed=p["role"]=="clarification" and re.search(r"미확정|확정.{0,12}(?:없|아니)",re.sub(r"\s+","",a["title"]+" "+a.get("summary","")))
     title=p["topic"]["unconfirmedTitle"] if unconfirmed else a["title"]
-    return dict(a,title=title,summary=a.get("summary",title),summaryKind=a.get("summaryKind","title_based"))
+    return dict(a,title=title,category="제도·시장",summary=a.get("summary",title),summaryKind=a.get("summaryKind","title_based"))
 
 def with_policy_context(state,articles,win):
     # Read the durable article archive, bounded to seven days and strictly before this edition.
