@@ -3,12 +3,13 @@ const url=s=>'data:text/javascript;base64,'+Buffer.from(stripTypeScriptTypes(s,{
 const policyURL=url(fs.readFileSync('lib/policy-issues.ts','utf8').replace("import config from './policy-issues.json';",'const config='+fs.readFileSync('lib/policy-issues.json','utf8')+';'));
 const serviceURL=url(fs.readFileSync('lib/service-events.ts','utf8'));
 const identityURL=url(fs.readFileSync('lib/event-identity.ts','utf8'));
+const aumURL=url(fs.readFileSync('lib/aum-events.ts','utf8').replaceAll('./event-identity',identityURL));
 const bondMilestonesURL=url(fs.readFileSync('lib/bond-milestones.ts','utf8'));
 const insightURL=url(fs.readFileSync('lib/insights.ts','utf8'));const holidayURL=url(fs.readFileSync('lib/holidays.ts','utf8'));const classifyURL=url(fs.readFileSync('lib/classify.ts','utf8').replaceAll('./holidays',holidayURL));const rankURL=url(fs.readFileSync('lib/ranking.ts','utf8').replaceAll('./classify',classifyURL).replaceAll('./insights',insightURL));const {compareImportance}=await import(rankURL);const distributionURL=url(fs.readFileSync('lib/distribution-events.ts','utf8'));const overseasURL=url(fs.readFileSync('lib/overseas-events.ts','utf8'));const statementURL=url(fs.readFileSync('lib/statement-events.ts','utf8'));const eventsURL=url(fs.readFileSync('lib/story-events.ts','utf8').replaceAll('./event-identity',identityURL).replaceAll('./statement-events',statementURL).replaceAll('./overseas-events',overseasURL));const flowAnnouncementURL=url(fs.readFileSync('lib/fund-flow-announcements.ts','utf8').replaceAll('./event-identity',identityURL));
 const launchURL=url(fs.readFileSync('lib/launch-events.ts','utf8'));
 const announcementURL=url(fs.readFileSync('lib/announcement-events.ts','utf8').replaceAll('./event-identity',identityURL));
 const {releaseEventKeys,isRoundupTitle}=await import(announcementURL);
-const briefURL=url(fs.readFileSync('lib/brief.ts','utf8').replaceAll('./policy-issues',policyURL).replaceAll('./service-events',serviceURL).replaceAll('./event-identity',identityURL).replaceAll('./announcement-events',announcementURL).replaceAll('./launch-events',launchURL).replaceAll('./fund-flow-announcements',flowAnnouncementURL).replaceAll('./bond-milestones',bondMilestonesURL).replaceAll('./insights',insightURL).replaceAll('./ranking',rankURL).replaceAll('./overseas-events',overseasURL).replaceAll('./story-events',eventsURL).replaceAll('./distribution-events',distributionURL));const {briefStories,groupStories}=await import(briefURL);
+const briefURL=url(fs.readFileSync('lib/brief.ts','utf8').replaceAll('./aum-events',aumURL).replaceAll('./policy-issues',policyURL).replaceAll('./service-events',serviceURL).replaceAll('./event-identity',identityURL).replaceAll('./announcement-events',announcementURL).replaceAll('./launch-events',launchURL).replaceAll('./fund-flow-announcements',flowAnnouncementURL).replaceAll('./bond-milestones',bondMilestonesURL).replaceAll('./insights',insightURL).replaceAll('./ranking',rankURL).replaceAll('./overseas-events',overseasURL).replaceAll('./story-events',eventsURL).replaceAll('./distribution-events',distributionURL));const {briefStories,groupStories}=await import(briefURL);
 const make=(i,title,category)=>({a:{id:String(i),title,category,published:'2026-10-29T00:00:00Z',source:'검증',url:'https://example.com/'+i,brands:[],date:'2026-10-29'},others:[]});
 const stories=[...Array.from({length:12},(_,i)=>make(i,'ETF 순자산 '+(i+1)+'조원 돌파','수급·성과')),...Array.from({length:5},(_,i)=>make(20+i,'운용사 '+i+' ETF 총보수 인하','상품·전략')),make(30,'ETF 특별배당 지급','배당·분배'),make(31,'ETF 신규 상장','신규 상장'),make(32,'ETF 거래정지 안내','제도·시장'),make(33,'ETF 분배금 지급 안내','배당·분배'),make(34,'ETF 경품 이벤트','마케팅')].sort((a,b)=>compareImportance(a.a,b.a));
 const selected=briefStories(stories);assert.equal(selected.length,10);assert(selected.some(s=>s.a.category==='제도·시장'));assert(selected.filter(s=>s.a.category==='수급·성과').length<=4);assert(!selected.some(s=>['33','34'].includes(s.a.id)));assert.equal(stories.length,22);
@@ -139,7 +140,7 @@ assert.equal(pair('Bitcoin ETFs reversed outflows with $286M inflo...','Bitcoin 
 assert.equal(pair('Bitcoin ETF inflows on October 28 hit $137.3M','비트코인 현물 ETF, 10월 29일 1억3730만달러 순유입').length,2,'explicit reference dates differ');
 const ambiguousFlow=[make(801,'Bitcoin ETFs attract $286M','수급·성과').a,make(802,'Bitcoin ETFs see $286M daily inflows','수급·성과').a,make(803,'Bitcoin ETFs see $286M inflows over two days','수급·성과').a];
 assert.equal(groupStories(ambiguousFlow).length,3,'unknown horizon cannot bridge daily and two-day totals');
-const topicMarketURL=url(fs.readFileSync('lib/market.ts','utf8').replaceAll('./policy-issues',policyURL).replaceAll('./service-events',serviceURL).replaceAll('./insights',insightURL));
+const topicMarketURL=url(fs.readFileSync('lib/market.ts','utf8').replaceAll('./aum-events',aumURL).replaceAll('./policy-issues',policyURL).replaceAll('./service-events',serviceURL).replaceAll('./insights',insightURL));
 const topicsURL=url(fs.readFileSync('lib/flow-topics.ts','utf8').replaceAll('./fund-flow-announcements',flowAnnouncementURL).replaceAll('./announcement-events',announcementURL).replaceAll('./brief',briefURL).replaceAll('./bond-milestones',bondMilestonesURL).replaceAll('./overseas-events',overseasURL).replaceAll('./market',topicMarketURL).replaceAll('./ranking',rankURL).replaceAll('./insights',insightURL));
 const {compressFlowTopics}=await import(topicsURL);
 const {category:announcementCategory}=await import(classifyURL);
@@ -853,3 +854,11 @@ assert.equal(groupStories([repeated,historical],false).length,2);
 console.log('PASS: December 28 actual edition: one small-ETF issue, separate ad policy, clarification-first representative, final-rule update, bounded episode, agency/product/enforcement guards, original source retention and repeat suppression');
 const withdrawn={...later('금감원, 소규모 ETF 상장폐지 확정 보도는 사실무근',3),id:'withdrawn',url:'https://example.com/withdrawn'};
 assert.equal(groupStories([policyBase,finalRule,withdrawn])[0].a.id,withdrawn.id,'a later denial supersedes an earlier confirmed headline');
+
+const cyber=policyArticles.filter(a=>/사이버보안/.test(a.title)&&/순자산/.test(a.title));
+for(const rows of [cyber,[...cyber].reverse(),[...cyber].sort(compareImportance)]){
+ const g=groupStories(rows);assert.equal(g.length,1,'cybersecurity AUM syndication, brandless aliases and next-day copies');assert.equal(g[0].others.length,rows.length-1);
+}
+for(const title of ['TIGER 글로벌AI사이버보안 ETF 순자산 3000억원 돌파','KODEX 글로벌AI사이버보안 ETF 순자산 2000억원 돌파','TIGER 글로벌AI사이버보안 ETF 개인 순매수 2000억원 돌파'])assert.equal(groupStories([cyber[0],{...cyber[0],id:'different',url:'https://example.com/different',title}]).length,2,title);
+console.log('PASS: actual cybersecurity AUM reports form one card; amount, issuer and metric conflicts retained');
+const cyberFull=groupStories(policyArticles).filter(g=>[g.a,...g.others].some(a=>cyber.some(c=>c.id===a.id)));assert.equal(cyberFull.length,1);assert.equal(cyberFull[0].others.length,cyber.length-1);

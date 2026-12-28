@@ -1,3 +1,4 @@
+import {aumEventKeys} from './aum-events';
 import {policyIssueKeys,policyIssueDecision,comparePolicyRepresentatives,selectPolicyRepresentative,presentPolicyIssue,type PolicyIssue} from './policy-issues';
 import {serviceEventKeys,isEtfServiceReport} from './service-events';
 import {matchingArticle,canonicalArticleUrl,commonProductDecision,differentPolicyActions,withinEventHours,EVENT_HOURS} from './event-identity';
@@ -143,6 +144,7 @@ export function groupStories(input:Article[],enabled=true):Story[]{
  const originals=new Map(input.map(a=>[a.id,a]));
  const articles=[...originals.values()].map(matchingArticle);
  const policyKeys=policyIssueKeys(articles);
+ const aumKeys=aumEventKeys(articles);
  const batteryAnchors=new Set(articles.filter(a=>/전고체배터리ESS\s*TOP2플러스/i.test(a.title)).map(batteryMilestone).filter(Boolean));
  const launchKeys=launchEventKeys(articles);
  const flowAnnouncementKeys=fundFlowAnnouncementKeys(articles);
@@ -175,6 +177,9 @@ export function groupStories(input:Article[],enabled=true):Story[]{
    if(a.id===b.id||urls.get(a.id)===urls.get(b.id))return yes('same-url');
    const policy=policyIssueDecision(a,b,policyKeys);
    if(policy!==undefined)return policy?yes('policy-issue-update'):no('different-policy-issues');
+   const ax=aumKeys.get(a.id),bx=aumKeys.get(b.id);
+   if(ax&&bx){const reference=(t:string)=>t.replace(/\s/g,'').match(/(\d{1,2}월\d{1,2}일)(?:기준|현재)/)?.[1];const ad=reference(a.title),bd=reference(b.title);return ax===bx&&(!ad||!bd||ad===bd)&&withinEventHours(a,b,36)?yes('named-fund-aum-announcement'):no('different-aum-announcements');}
+   if(ax||bx)return no('unresolved-aum-announcement');
    if(differentPolicyActions(a,b))return no('different-policy-actions');
    if(isRoundupTitle(a.title)!==isRoundupTitle(b.title))return no('roundup-versus-single-event');
    const serviceA=serviceKeys.get(a.id),serviceB=serviceKeys.get(b.id);
